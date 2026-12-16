@@ -4,7 +4,7 @@ Section: net
 Priority: optional
 Architecture: amd64
 Maintainer: Mnxx29
-Depends: python3 (>= 3.9), python3-pyqt6 (>= 6.4), iproute2, procps
+Depends: python3 (>= 3.9), python3-pyqt6 (>= 6.2), iproute2, procps
 Recommends: qt6-wayland
 Homepage: https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux
 Description: Hikvision SADP GUI Tool for Linux

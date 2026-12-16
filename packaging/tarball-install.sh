@@ -5,7 +5,7 @@ if command -v dpkg-query >/dev/null && dpkg-query -W -f='${Status}' hikvision-sa
     echo 'A Debian package is already installed. Use apt to upgrade it.' >&2
     exit 1
 fi
-python3 -c 'import sys; assert sys.version_info >= (3, 9); import PyQt6.QtWidgets; from PyQt6.QtCore import PYQT_VERSION; assert PYQT_VERSION >= 0x060400' || { echo 'Install Python >=3.9 and PyQt6 >=6.4 using your distribution package manager.' >&2; exit 1; }
+python3 -c 'import sys; assert sys.version_info >= (3, 9); import PyQt6.QtWidgets; from PyQt6.QtCore import PYQT_VERSION; assert PYQT_VERSION >= 0x060200' || { echo 'Install Python >=3.9 and PyQt6 >=6.2 using your distribution package manager.' >&2; exit 1; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR=/opt/hikvision-sadp
 mkdir -p "$INSTALL_DIR" /usr/local/bin /usr/share/applications /usr/share/pixmaps

@@ -29,7 +29,7 @@ Network modification and Hik-Connect unbind controls are included, but real-devi
 
 ## Requirements and validation
 
-- Python **3.9+**, PyQt6 **6.4+**, Linux with IPv4 networking and `iproute2`.
+- Python **3.9+**, PyQt6 **6.2+**, Linux with IPv4 networking and `iproute2`.
 - The packaged helper is **Linux amd64**. Other architectures require a separate helper build.
 - The test environment is **Ubuntu Desktop 24.04 LTS amd64**. Debian 12 and other distributions are not certified by this release's VM tests.
 - Devices must share a reachable layer-2 segment with a probed interface. Different device IP subnets on the same segment are supported; this does not automatically cross routers or VLAN boundaries.
@@ -53,7 +53,7 @@ Once configured, future releases are installed automatically via `sudo apt updat
 Download a `.deb` from [Releases](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases), then:
 
 ```bash
-sudo apt install ./hikvision-sadp-gui_1.0.6_amd64.deb
+sudo apt install ./hikvision-sadp-gui_1.0.7_amd64.deb
 sadp-gui
 ```
 

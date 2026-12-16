@@ -455,7 +455,7 @@ class SADPGui(QMainWindow):
             sort_order = self.settings.value("sortOrderV4")
             if sort_col is not None:
                 sort_col = int(sort_col)
-                sort_order = int(sort_order) if sort_order is not None else int(Qt.SortOrder.AscendingOrder)
+                sort_order = int(sort_order) if sort_order is not None else Qt.SortOrder.AscendingOrder.value
                 self.tabla.sortItems(sort_col, Qt.SortOrder(sort_order))
         except Exception:
             pass

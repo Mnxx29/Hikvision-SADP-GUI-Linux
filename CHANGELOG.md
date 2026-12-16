@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7 — 2026-12-16
+
+- Support Ubuntu 22.04 LTS by lowering the PyQt6 requirement to `>= 6.2` (`python3-pyqt6 6.2.3`) and using `.value` for `Qt.SortOrder` restoration.
+- Run automated unit and offscreen GUI tests on both `ubuntu-22.04` and `ubuntu-24.04` in CI.
+- Switch Ubuntu APT install instructions from `curl` to `wget` (preinstalled on Ubuntu Desktop).
+- Replace the minimal GitHub Pages APT index with a full black-and-red product landing page with distro install tabs and ES/EN toggle.
+
 ## 1.0.6 — 2026-12-16
 
 - Close the window immediately without prompting even while an SADP scan is still running, with cooperative scan cancellation.
