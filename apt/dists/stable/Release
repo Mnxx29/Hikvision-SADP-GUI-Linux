@@ -1,20 +1,20 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Wed, 16 Dec 2026 12:49:56 +0000
+Date: Wed, 16 Dec 2026 13:37:40 +0000
 Description: APT repository for SADP for Linux (hikvision-sadp-gui)
 Label: Hikvision SADP GUI Linux
 Origin: Hikvision SADP GUI Linux
 Suite: stable
 MD5Sum:
- 2aa9fe18123759613d3b435e050665e9              777 main/binary-amd64/Packages
- 6c5395526c38e501a2c934ce1ddeb43b              535 main/binary-amd64/Packages.gz
+ 56b49b5d4bed0788e275c9b4e96bfd82              777 main/binary-amd64/Packages
+ 89c8a5fd586956561d46b6edce827689              534 main/binary-amd64/Packages.gz
 SHA1:
- f2ced69a947e1e5c7926cb12aba976d60099b680              777 main/binary-amd64/Packages
- 5c1c33c50e4a4ec8bdbcde21e8e0cc20ae9e7116              535 main/binary-amd64/Packages.gz
+ ae5fca5e30237c25f796407be37eed51f73721ab              777 main/binary-amd64/Packages
+ 62ab62bc82ac6e767f3d4c2f8337c8095e93bb98              534 main/binary-amd64/Packages.gz
 SHA256:
- 58e2c39a8c5b587da48d44787bbb57154a50cefd115518906650d578e2a5e2f6              777 main/binary-amd64/Packages
- 951e2660f0d8d445c52ee916b52edc6ec91086a0bcd86e05fd875ebc37eb8e7e              535 main/binary-amd64/Packages.gz
+ 7692064101666c796bb2f3951bfff6c866347a3793c35b8695556262693d96b0              777 main/binary-amd64/Packages
+ 3741bf0f9dbf7b876ba03c0217341ce76546a4cddaff83a43b76c05eac7305f0              534 main/binary-amd64/Packages.gz
 SHA512:
- fcddbd621a553ffe87adaf6e1e137d30cbed999241d12e68471aba543fdebebfb3d5d4826ba083e8e71621f706a15259b1e2e0f560dc90f1abd70c29194b5cae              777 main/binary-amd64/Packages
- 9d6b18f38bac829ca2fc737fa60746cbac65885baa0415d69f88fe62c141caea1f63cc3543c45b11caa50d1b14759815e29614addb8c42aa4f6da493398e1eec              535 main/binary-amd64/Packages.gz
+ 175ed6b8a18d97386b0763b90fb57d47701f07674fc90d8ede5ef6fbe25ffc66d5dd610b84b606f05c2d60da76a4ca81b7d77a5bb8044bc8fe9e19c3e9c4f8ca              777 main/binary-amd64/Packages
+ 0728f258de725cdb0282c756d6aacb80e1e6a7808e8d9acd232b3e45825d25948e83cd2d18f2c2710c06c445630a8955276c98645428ccb59de60297fa25b1df              534 main/binary-amd64/Packages.gz

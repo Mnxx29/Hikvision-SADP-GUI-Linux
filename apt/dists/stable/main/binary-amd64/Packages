@@ -5,10 +5,10 @@ Maintainer: Mnxx29
 Depends: python3 (>= 3.9), python3-pyqt6 (>= 6.4), iproute2, procps
 Recommends: qt6-wayland
 Filename: pool/main/hikvision-sadp-gui_1.0.6_amd64.deb
-Size: 4517402
-MD5sum: 9329fb667ba7adf51aa8ff4bc2a335a2
-SHA1: ee520a459beaadf31d749e4825d772007693e936
-SHA256: f3d1a244aa94f251f191742170fab3eeae5beacb12f8cc704fcef8d2de9edca6
+Size: 4517494
+MD5sum: d57075f8313a189b52a03afd22522a4a
+SHA1: 51c8b481c096d492423c14a84803c5315cc6dc68
+SHA256: d5a0bae93158715be494fc160db314abc311cecd1b45372361b9e31f4baa3a3b
 Section: net
 Priority: optional
 Homepage: https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux
