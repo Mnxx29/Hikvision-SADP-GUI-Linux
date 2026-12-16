@@ -59,41 +59,15 @@ jobs:
         with:
           name: compat-packages
           path: dist
-      - name: Test install, GUI offscreen, tests, and removal in ${{ matrix.image }}
+      - name: Test .deb in ${{ matrix.image }}
         run: |
           VERSION="$(cat VERSION)"
           docker run --rm --privileged \
-            -e DEBIAN_FRONTEND=noninteractive \
-            -e QT_QPA_PLATFORM=offscreen \
             -e VERSION="$VERSION" \
             -e EXPECTED_QT="${{ matrix.expected_qt }}" \
             -v "$PWD:/workspace:ro" \
             "${{ matrix.image }}" \
-            bash -euxo pipefail -c '
-              apt-get update
-              apt-get install -y --no-install-recommends fonts-dejavu-core
-              apt-get install -y "/workspace/dist/hikvision-sadp-gui_${VERSION}_amd64.deb"
-
-              # Verify installed helper runs on this distro
-              test -x /opt/hikvision-sadp/sadp-linux-amd64
-              HELP_OUT="$(/opt/hikvision-sadp/sadp-linux-amd64 --help 2>&1 || true)"
-              printf '%s\n' "$HELP_OUT" | grep -qi 'sadp'
-              test -x /usr/bin/sadp-gui
-
-              # Verify expected Qt backend and run test suite against installed /opt/hikvision-sadp modules
-              PYTHONPATH=/opt/hikvision-sadp python3 -c "
-import qt_compat
-print(\"QT_API =\", qt_compat.QT_API)
-assert qt_compat.QT_API == \"${EXPECTED_QT}\", f\"Expected ${EXPECTED_QT}, got {qt_compat.QT_API}\"
-"
-              PYTHONPATH=/opt/hikvision-sadp python3 -m unittest discover -s /workspace/tests -v
-
-              # Verify clean removal
-              apt-get remove -y hikvision-sadp-gui
-              test ! -e /etc/sysctl.d/60-hikvision-sadp.conf
-              test ! -e /etc/apt/sources.list.d/hikvision-sadp-gui.sources
-              test ! -e /usr/share/keyrings/hikvision-sadp-gui.gpg
-            '
+            bash /workspace/packaging/ci-test-deb.sh
 
   tarball-distros:
     needs: build-packages
@@ -115,33 +89,12 @@ assert qt_compat.QT_API == \"${EXPECTED_QT}\", f\"Expected ${EXPECTED_QT}, got {
         with:
           name: compat-packages
           path: dist
-      - name: Test tarball install, GUI offscreen, tests, and uninstall in ${{ matrix.image }}
+      - name: Test tarball in ${{ matrix.image }}
         run: |
           VERSION="$(cat VERSION)"
           docker run --rm --privileged \
-            -e QT_QPA_PLATFORM=offscreen \
             -e VERSION="$VERSION" \
+            -e INSTALL_DEPS="${{ matrix.install_deps }}" \
             -v "$PWD:/workspace:ro" \
             "${{ matrix.image }}" \
-            bash -euxo pipefail -c '
-              ${{ matrix.install_deps }}
-              TMP_DIR="$(mktemp -d)"
-              tar -xzf "/workspace/dist/hikvision-sadp-gui_${VERSION}_linux_amd64.tar.gz" -C "$TMP_DIR"
-              cd "$TMP_DIR/hikvision-sadp-gui_${VERSION}_linux_amd64"
-              bash install.sh
-
-              # Verify installed helper and launcher
-              test -x /opt/hikvision-sadp/sadp-linux-amd64
-              HELP_OUT="$(/opt/hikvision-sadp/sadp-linux-amd64 --help 2>&1 || true)"
-              printf '%s\n' "$HELP_OUT" | grep -qi 'sadp'
-              test -x /usr/local/bin/sadp-gui
-
-              # Verify installed Python modules and run full test suite
-              PYTHONPATH=/opt/hikvision-sadp python3 -c "import qt_compat; print(\"QT_API =\", qt_compat.QT_API)"
-              PYTHONPATH=/opt/hikvision-sadp python3 -m unittest discover -s /workspace/tests -v
-
-              # Verify clean uninstall
-              bash uninstall.sh
-              test ! -d /opt/hikvision-sadp
-              test ! -e /etc/sysctl.d/60-hikvision-sadp.conf
-            '
+            bash /workspace/packaging/ci-test-tarball.sh
