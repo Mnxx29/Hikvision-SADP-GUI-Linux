@@ -1,0 +1,39 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Wed, 16 Dec 2026 12:49:56 +0000
+Description: APT repository for SADP for Linux (hikvision-sadp-gui)
+Label: Hikvision SADP GUI Linux
+Origin: Hikvision SADP GUI Linux
+Suite: stable
+MD5Sum:
+ 2aa9fe18123759613d3b435e050665e9              777 main/binary-amd64/Packages
+ 6c5395526c38e501a2c934ce1ddeb43b              535 main/binary-amd64/Packages.gz
+SHA1:
+ f2ced69a947e1e5c7926cb12aba976d60099b680              777 main/binary-amd64/Packages
+ 5c1c33c50e4a4ec8bdbcde21e8e0cc20ae9e7116              535 main/binary-amd64/Packages.gz
+SHA256:
+ 58e2c39a8c5b587da48d44787bbb57154a50cefd115518906650d578e2a5e2f6              777 main/binary-amd64/Packages
+ 951e2660f0d8d445c52ee916b52edc6ec91086a0bcd86e05fd875ebc37eb8e7e              535 main/binary-amd64/Packages.gz
+SHA512:
+ fcddbd621a553ffe87adaf6e1e137d30cbed999241d12e68471aba543fdebebfb3d5d4826ba083e8e71621f706a15259b1e2e0f560dc90f1abd70c29194b5cae              777 main/binary-amd64/Packages
+ 9d6b18f38bac829ca2fc737fa60746cbac65885baa0415d69f88fe62c141caea1f63cc3543c45b11caa50d1b14759815e29614addb8c42aa4f6da493398e1eec              535 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCAAdFiEEAf5ha7Xz9Y2ZOozuypxKK822daUFAmsiiPQACgkQypxKK822
+daVicw/9FLOcYyDUYGESzAGOe2p2cwCMY0MQl0o7eYs0V+vPXGA/mSmTKIvOHyXk
+I8KhBe1+vIPay+QpYr6rgdcvjbQlxjAIkNXkmG9x427Fd+8puot4Ct9DnpxEqGGR
+ugj6Sy/akl2AKwHl1gC5XvNwV67J4H/gfigS8JFgNtAPRGM5aFbL6kHZpy2XfPvt
+aQ9ro0z5wnrS3CjC/kaf/ZK+303FihKFL3TxOSORt2syx6jezAaDyexac34TxLFi
+V5SHEbbVOHT/qPjWL0RJ9Qc7Eou27v0UH7QYSh1//DUqZnKKyXOBfCvamgqOYqea
+05n+yp3THtcu/e2tkVzkbaVpAtAY11HqcqZ2VXTLH+jfpYJcqx4eg72QBmW07rqu
+oBl3iMWo19YEJzw+4yLvZZZbt8Z13U6McUHhUqpR+P+u3e3qjWAMBDpLuiMD+bKl
+p3yDEt5CqRrlAKQJwif35dbTRJ8dCP3Zyh/TFHKIoIbAhxtiUaPhun/T7W6r9Nyg
+FwKjTwCtXQ0v8yYLUwqx2pUwNFeVCLMkCaCdHIfpOsYuX0Ylij2aToBAqcMMYKCJ
+dIn9G1HetsqZRN+CVdn05TbBdASQxl39urL5KHu84TIP/spH20yuWUJ6ACt/AXba
+NVHjvpjjiQ23UeNJU19cIw7+6CD0VFczvWLnKqOYm148MdTLpYY=
+=QowK
+-----END PGP SIGNATURE-----

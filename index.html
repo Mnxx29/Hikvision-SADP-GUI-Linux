@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SADP for Linux - APT Repository</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 2.5rem auto; padding: 0 1rem; color: #18222d; line-height: 1.55; }
+    pre { background: #18222d; color: #f4f6f8; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+    a { color: #c83b46; }
+  </style>
+</head>
+<body>
+  <h1>SADP for Linux — APT Repository</h1>
+  <p>Install and keep <code>hikvision-sadp-gui</code> updated with <code>sudo apt update &amp;&amp; sudo apt upgrade</code> on Ubuntu/Debian (amd64):</p>
+  <pre>curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg | sudo tee /usr/share/keyrings/hikvision-sadp-gui.gpg >/dev/null
+curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources | sudo tee /etc/apt/sources.list.d/hikvision-sadp-gui.sources >/dev/null
+sudo apt update &amp;&amp; sudo apt install -y hikvision-sadp-gui</pre>
+  <p>Source &amp; releases: <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux">github.com/Mnxx29/Hikvision-SADP-GUI-Linux</a></p>
+</body>
+</html>
