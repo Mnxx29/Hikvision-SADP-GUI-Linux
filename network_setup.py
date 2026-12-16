@@ -48,6 +48,7 @@ def configure():
     else:
         state = {'rp_filter': {key: run('sysctl', '-n', key) for key in KEYS}, 'ufw_rules': []}
         save(state)
+    CONF.parent.mkdir(parents=True, exist_ok=True)
     CONF.write_text(CONFIG)
     CONF.chmod(0o644)
     run('sysctl', '-p', str(CONF))

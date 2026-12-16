@@ -1,6 +1,7 @@
 # SADP for Linux
 
 [![Tests](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/actions/workflows/test.yml)
+[![Distro Compatibility](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/actions/workflows/distro-compat.yml/badge.svg?branch=main)](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/actions/workflows/distro-compat.yml)
 [![Latest release](https://img.shields.io/github/v/release/Mnxx29/Hikvision-SADP-GUI-Linux?label=release)](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/latest)
 [![Tested on Ubuntu 24.04 LTS](https://img.shields.io/badge/tested-Ubuntu%2024.04%20LTS-E95420?logo=ubuntu&logoColor=white)](docs/validation-1.0.5.md)
 [![Linux amd64 package](https://img.shields.io/badge/package-Linux%20amd64-2E3440?logo=linux&logoColor=white)](#requirements-and-validation)

@@ -1,0 +1,147 @@
+name: Distro Compatibility
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read pinned Go toolchain
+        id: upstream
+        run: |
+          source packaging/upstream.env
+          printf 'go_version=%s\n' "$SADP_GO_VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ steps.upstream.outputs.go_version }}
+          cache: false
+      - name: Build .deb and .tar.gz packages
+        run: bash packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compat-packages
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          retention-days: 1
+
+  deb-distros:
+    needs: build-packages
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu 22.04 LTS
+            image: ubuntu:22.04
+            expected_qt: PyQt5
+          - name: Ubuntu 24.04 LTS
+            image: ubuntu:24.04
+            expected_qt: PyQt6
+          - name: Debian 11 (Bullseye)
+            image: debian:11
+            expected_qt: PyQt5
+          - name: Debian 12 (Bookworm)
+            image: debian:12
+            expected_qt: PyQt6
+          - name: Debian 13 (Trixie)
+            image: debian:13
+            expected_qt: PyQt6
+    name: ".deb on ${{ matrix.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: compat-packages
+          path: dist
+      - name: Test install, GUI offscreen, tests, and removal in ${{ matrix.image }}
+        run: |
+          VERSION="$(cat VERSION)"
+          docker run --rm --privileged \
+            -e DEBIAN_FRONTEND=noninteractive \
+            -e QT_QPA_PLATFORM=offscreen \
+            -e VERSION="$VERSION" \
+            -e EXPECTED_QT="${{ matrix.expected_qt }}" \
+            -v "$PWD:/workspace:ro" \
+            "${{ matrix.image }}" \
+            bash -euxo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends fonts-dejavu-core
+              apt-get install -y "/workspace/dist/hikvision-sadp-gui_${VERSION}_amd64.deb"
+
+              # Verify installed helper runs on this distro
+              test -x /opt/hikvision-sadp/sadp-linux-amd64
+              HELP_OUT="$(/opt/hikvision-sadp/sadp-linux-amd64 --help 2>&1 || true)"
+              printf '%s\n' "$HELP_OUT" | grep -qi 'sadp'
+              test -x /usr/bin/sadp-gui
+
+              # Verify expected Qt backend and run test suite against installed /opt/hikvision-sadp modules
+              PYTHONPATH=/opt/hikvision-sadp python3 -c "
+import qt_compat
+print(\"QT_API =\", qt_compat.QT_API)
+assert qt_compat.QT_API == \"${EXPECTED_QT}\", f\"Expected ${EXPECTED_QT}, got {qt_compat.QT_API}\"
+"
+              PYTHONPATH=/opt/hikvision-sadp python3 -m unittest discover -s /workspace/tests -v
+
+              # Verify clean removal
+              apt-get remove -y hikvision-sadp-gui
+              test ! -e /etc/sysctl.d/60-hikvision-sadp.conf
+              test ! -e /etc/apt/sources.list.d/hikvision-sadp-gui.sources
+              test ! -e /usr/share/keyrings/hikvision-sadp-gui.gpg
+            '
+
+  tarball-distros:
+    needs: build-packages
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Fedora (latest)
+            image: fedora:latest
+            install_deps: "dnf install -y python3 python3-pyqt6 iproute procps-ng tar gzip dejavu-sans-fonts"
+          - name: Arch Linux
+            image: archlinux:latest
+            install_deps: "pacman -Syu --noconfirm python python-pyqt6 iproute2 procps-ng tar gzip ttf-dejavu"
+    name: "tarball on ${{ matrix.name }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: compat-packages
+          path: dist
+      - name: Test tarball install, GUI offscreen, tests, and uninstall in ${{ matrix.image }}
+        run: |
+          VERSION="$(cat VERSION)"
+          docker run --rm --privileged \
+            -e QT_QPA_PLATFORM=offscreen \
+            -e VERSION="$VERSION" \
+            -v "$PWD:/workspace:ro" \
+            "${{ matrix.image }}" \
+            bash -euxo pipefail -c '
+              ${{ matrix.install_deps }}
+              TMP_DIR="$(mktemp -d)"
+              tar -xzf "/workspace/dist/hikvision-sadp-gui_${VERSION}_linux_amd64.tar.gz" -C "$TMP_DIR"
+              cd "$TMP_DIR/hikvision-sadp-gui_${VERSION}_linux_amd64"
+              bash install.sh
+
+              # Verify installed helper and launcher
+              test -x /opt/hikvision-sadp/sadp-linux-amd64
+              HELP_OUT="$(/opt/hikvision-sadp/sadp-linux-amd64 --help 2>&1 || true)"
+              printf '%s\n' "$HELP_OUT" | grep -qi 'sadp'
+              test -x /usr/local/bin/sadp-gui
+
+              # Verify installed Python modules and run full test suite
+              PYTHONPATH=/opt/hikvision-sadp python3 -c "import qt_compat; print(\"QT_API =\", qt_compat.QT_API)"
+              PYTHONPATH=/opt/hikvision-sadp python3 -m unittest discover -s /workspace/tests -v
+
+              # Verify clean uninstall
+              bash uninstall.sh
+              test ! -d /opt/hikvision-sadp
+              test ! -e /etc/sysctl.d/60-hikvision-sadp.conf
+            '
