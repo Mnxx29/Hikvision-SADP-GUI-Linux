@@ -33,12 +33,22 @@ for size in 128 256; do
 done
 mkdir -p "$PKG_DIR/usr/share/pixmaps"
 install -m 644 "$ROOT_DIR/assets/hikvision-sadp.png" "$PKG_DIR/usr/share/pixmaps/"
+if [ -s "$ROOT_DIR/packaging/apt/hikvision-sadp-gui.gpg" ]; then
+    mkdir -p "$PKG_DIR/usr/share/keyrings" "$PKG_DIR/etc/apt/sources.list.d"
+    install -m 644 "$ROOT_DIR/packaging/apt/hikvision-sadp-gui.gpg" "$PKG_DIR/usr/share/keyrings/hikvision-sadp-gui.gpg"
+    install -m 644 "$ROOT_DIR/packaging/apt/hikvision-sadp-gui.sources" "$PKG_DIR/etc/apt/sources.list.d/hikvision-sadp-gui.sources"
+    sed -i 's/\r$//' "$PKG_DIR/etc/apt/sources.list.d/hikvision-sadp-gui.sources"
+fi
 sed "s/@VERSION@/$VERSION/g" "$ROOT_DIR/packaging/debian/control" > "$PKG_DIR/DEBIAN/control"
 for script in postinst prerm postrm; do
     install -m 755 "$ROOT_DIR/packaging/debian/$script" "$PKG_DIR/DEBIAN/"
 done
 find "$PKG_DIR/DEBIAN" "$PKG_DIR/usr/bin" -type f -exec sed -i 's/\r$//' {} +
-(cd "$PKG_DIR" && find opt usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+MD5_ROOTS=(opt usr)
+if [ -d "$PKG_DIR/etc" ]; then
+    MD5_ROOTS+=(etc)
+fi
+(cd "$PKG_DIR" && find "${MD5_ROOTS[@]}" -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
 dpkg-deb --build --root-owner-group "$PKG_DIR" "$OUTPUT_DIR/$PKG_NAME.deb"
 TAR_NAME="hikvision-sadp-gui_${VERSION}_linux_amd64"
 TAR_DIR="$BUILD_DIR/$TAR_NAME"

@@ -7,6 +7,7 @@ import webbrowser
 import ipaddress
 import os
 import shutil
+import threading
 from xml.sax.saxutils import escape
 from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
                              QHBoxLayout, QPushButton, QTableWidget, 
@@ -140,17 +141,37 @@ class ScanThread(QThread):
     def __init__(self, lang='en'):
         super().__init__()
         self.lang = lang
+        self._stop_event = threading.Event()
+
+    def cancel(self):
+        self._stop_event.set()
+        self.requestInterruption()
+
+    def _on_device(self, device):
+        if not self._stop_event.is_set():
+            self.device_found.emit(device)
 
     def run(self):
         try:
             from sadp_discover import discover
             try:
-                devices = discover(timeout=12, debug=False, on_device=self.device_found.emit)
+                devices = discover(
+                    timeout=12,
+                    debug=False,
+                    on_device=self._on_device,
+                    stop_event=self._stop_event,
+                )
             except Exception as native_error:
+                if self._stop_event.is_set():
+                    return
                 print(f'[SADP] Native discovery failed: {native_error}; trying the helper')
                 devices = self._fallback()
+            if self._stop_event.is_set():
+                return
             self.devices.emit(devices)
         except Exception as error:
+            if self._stop_event.is_set():
+                return
             print(f'[SADP] Discovery failed: {error}')
             self.error.emit(t('scan_error', lang=self.lang))
         # QThread emits its own finished signal after run actually returns.
@@ -267,6 +288,19 @@ class SADPGui(QMainWindow):
             QTableWidget::item:selected { background: #FBE8EB; color: #922E38; }
             QProgressBar { border: none; border-radius: 3px; background: #E5EAF0; max-height: 5px; }
             QProgressBar::chunk { background: #C83B46; border-radius: 3px; }
+            QMessageBox, QDialog { background: #F4F6F8; color: #243342; }
+            QMessageBox QLabel, QDialog QLabel { color: #18222D; background: transparent; }
+            QMessageBox QPushButton, QDialog QPushButton {
+                background: white; color: #243342;
+                border: 1px solid #CED6DE; border-radius: 6px;
+                padding: 6px 16px; min-width: 72px;
+            }
+            QMessageBox QPushButton:hover, QDialog QPushButton:hover {
+                background: #EAF0F4; border-color: #A8B5C1;
+            }
+            QMessageBox QPushButton:pressed, QDialog QPushButton:pressed {
+                background: #DFE6ED;
+            }
         """)
 
         # Main Layout Horizontal (Lado Izquierdo = Tabla, Lado Derecho = Parámetros de Red)
@@ -882,17 +916,40 @@ class SADPGui(QMainWindow):
         except Exception:
             pass
 
+    def _stop_background_threads(self):
+        """Cancela y detiene hilos activos para cerrar de inmediato sin errores de Qt."""
+        for name in ('scan_thread', 'modify_thread', 'unbind_thread'):
+            thread = getattr(self, name, None)
+            if thread is None:
+                continue
+            try:
+                thread.blockSignals(True)
+            except Exception:
+                pass
+            if hasattr(thread, 'cancel'):
+                try:
+                    thread.cancel()
+                except Exception:
+                    pass
+            try:
+                thread.requestInterruption()
+            except Exception:
+                pass
+            if thread.isRunning():
+                if not thread.wait(300):
+                    thread.terminate()
+                    thread.wait(200)
+            setattr(self, name, None)
+
     def closeEvent(self, event):
-        if any(getattr(self, name, None) and getattr(self, name).isRunning()
-               for name in ('scan_thread', 'modify_thread', 'unbind_thread')):
-            QMessageBox.information(self, self.t('operation_busy_title'), self.t('operation_busy_msg'))
-            event.ignore()
-            return
-        # Guardar estado al cerrar
+        # Cerrar de inmediato sin preguntar confirmación aunque haya un escaneo activo
+        self.hide()
         try:
             self.save_header_state()
         except Exception:
             pass
+        self._stop_background_threads()
+        event.accept()
         super().closeEvent(event)
 
     def modelo_celda_cambiada(self, row, column):

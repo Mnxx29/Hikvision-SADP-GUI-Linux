@@ -148,6 +148,52 @@ class GuiTests(unittest.TestCase):
             self.assertEqual(image.pixelColor(0, 0).alpha(), 0)
             self.assertGreaterEqual(image.pixelColor(image.width() // 2, image.height() // 2).alpha(), 250)
 
+    def test_close_event_closes_immediately_during_active_scan_without_prompt(self):
+        class FakeRunningScan:
+            def __init__(self):
+                self.running = True
+                self.cancelled = False
+                self.signals_blocked = False
+                self.interrupted = False
+
+            def blockSignals(self, flag):
+                self.signals_blocked = flag
+
+            def cancel(self):
+                self.cancelled = True
+                self.running = False
+
+            def requestInterruption(self):
+                self.interrupted = True
+
+            def isRunning(self):
+                return self.running
+
+            def wait(self, _timeout=0):
+                return not self.running
+
+            def terminate(self):
+                self.running = False
+
+        fake_scan = FakeRunningScan()
+        self.window.scan_thread = fake_scan
+        with patch('gui_sadp.QMessageBox.information') as info, \
+                patch('gui_sadp.QMessageBox.question') as question, \
+                patch('gui_sadp.QMessageBox.warning') as warning:
+            closed = self.window.close()
+        self.assertTrue(closed)
+        self.assertTrue(fake_scan.cancelled)
+        self.assertTrue(fake_scan.signals_blocked)
+        self.assertIsNone(self.window.scan_thread)
+        info.assert_not_called()
+        question.assert_not_called()
+        warning.assert_not_called()
+
+    def test_messagebox_stylesheet_defines_explicit_contrast(self):
+        css = self.window.styleSheet()
+        self.assertIn('QMessageBox, QDialog { background: #F4F6F8;', css)
+        self.assertIn('QMessageBox QLabel, QDialog QLabel { color: #18222D;', css)
+
 
 class WorkerTests(unittest.TestCase):
     def test_worker_emits_each_device_before_final_list(self):
@@ -155,7 +201,7 @@ class WorkerTests(unittest.TestCase):
         events = []
         worker.device_found.connect(lambda device: events.append(('found', device['mac'])))
         worker.devices.connect(lambda devices: events.append(('complete', len(devices))))
-        def discover(*, timeout, debug, on_device):
+        def discover(*, timeout, debug, on_device, stop_event=None):
             on_device(dict(DEVICE))
             self.assertEqual(events, [('found', DEVICE['mac'])])
             return [dict(DEVICE)]

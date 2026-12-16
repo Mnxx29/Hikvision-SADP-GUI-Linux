@@ -8,3 +8,4 @@ packaging/debian/* text eol=lf
 *.env text eol=lf
 VERSION text eol=lf
 requirements.txt text eol=lf
+*.sources text eol=lf

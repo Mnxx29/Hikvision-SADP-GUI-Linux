@@ -37,10 +37,23 @@ Los controles para modificar la red y desvincular Hik-Connect están incluidos, 
 
 ## Instalación
 
+### Mediante repositorio APT (actualizaciones automáticas con `apt upgrade`)
+
+```bash
+curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg | sudo tee /usr/share/keyrings/hikvision-sadp-gui.gpg >/dev/null
+curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources | sudo tee /etc/apt/sources.list.d/hikvision-sadp-gui.sources >/dev/null
+sudo apt update && sudo apt install -y hikvision-sadp-gui
+sadp-gui
+```
+
+Una vez configurado, las futuras versiones se instalan automáticamente con `sudo apt update && sudo apt upgrade`. Consulta [docs/apt-repository.md](docs/apt-repository.md) para la configuración inicial del repositorio en GitHub Pages.
+
+### Descarga manual del `.deb`
+
 Descarga el `.deb` desde [Releases](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases):
 
 ```bash
-sudo apt install ./hikvision-sadp-gui_1.0.5_amd64.deb
+sudo apt install ./hikvision-sadp-gui_1.0.6_amd64.deb
 sadp-gui
 ```
 

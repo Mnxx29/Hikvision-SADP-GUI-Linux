@@ -3,6 +3,12 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish_apt:
+        description: 'Publish built .deb to the GitHub Pages APT repository (gh-pages)'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -50,3 +56,81 @@ jobs:
             dist/*.tar.gz
             dist/SHA256SUMS.txt
           body_path: ${{ env.RELEASE_NOTES }}
+  publish-apt:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish_apt == true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: hikvision-sadp-packages
+          path: dist
+      - name: Install APT repository tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils gnupg
+      - name: Publish signed APT repository to gh-pages
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APT_GPG_PRIVATE_KEY:-}" ]; then
+            echo "APT_GPG_PRIVATE_KEY secret is not configured; skipping APT repository publication."
+            echo "Configure APT_GPG_PRIVATE_KEY (see docs/apt-repository.md) to publish to gh-pages." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          VERSION="$(cat VERSION)"
+          DEB_FILE="dist/hikvision-sadp-gui_${VERSION}_amd64.deb"
+          test -f "$DEB_FILE"
+
+          GNUPGHOME="$(mktemp -d)"
+          PAGES_DIR="$(mktemp -d)"
+          trap 'rm -rf -- "$GNUPGHOME" "$PAGES_DIR"' EXIT
+          chmod 700 "$GNUPGHOME"
+          export GNUPGHOME
+
+          if [ -n "${APT_GPG_PASSPHRASE:-}" ]; then
+            PASS_FILE="$GNUPGHOME/passphrase"
+            printf '%s' "$APT_GPG_PASSPHRASE" > "$PASS_FILE"
+            chmod 600 "$PASS_FILE"
+            printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-file "$PASS_FILE" --import
+          else
+            printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          fi
+
+          KEY_FPR="$(gpg --list-secret-keys --with-colons | awk -F: '$1=="fpr" {print $10; exit}')"
+          test -n "$KEY_FPR"
+
+          if [ -s packaging/apt/hikvision-sadp-gui.gpg ]; then
+            REPO_FPR="$(gpg --show-keys --with-colons packaging/apt/hikvision-sadp-gui.gpg | awk -F: '$1=="fpr" {print $10; exit}')"
+            if [ "$KEY_FPR" != "$REPO_FPR" ]; then
+              echo "Error: APT_GPG_PRIVATE_KEY ($KEY_FPR) does not match packaging/apt/hikvision-sadp-gui.gpg ($REPO_FPR)" >&2
+              exit 1
+            fi
+          fi
+
+          AUTH_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$AUTH_URL" gh-pages >/dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "$AUTH_URL" "$PAGES_DIR"
+          else
+            git init "$PAGES_DIR"
+            git -C "$PAGES_DIR" checkout -B gh-pages
+          fi
+
+          bash packaging/build-apt-repo.sh "$DEB_FILE" "$PAGES_DIR" "$KEY_FPR"
+
+          git -C "$PAGES_DIR" config user.name "github-actions[bot]"
+          git -C "$PAGES_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PAGES_DIR" add -A
+          if git -C "$PAGES_DIR" diff --cached --quiet; then
+            echo "APT repository is already up to date."
+          else
+            git -C "$PAGES_DIR" commit -m "chore(apt): publish hikvision-sadp-gui ${VERSION}"
+            git -C "$PAGES_DIR" push "$AUTH_URL" gh-pages
+          fi

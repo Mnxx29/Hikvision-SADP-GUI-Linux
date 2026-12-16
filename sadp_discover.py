@@ -185,7 +185,7 @@ def parse_response(data, addr, debug=False):
         return None
 
 
-def discover(timeout=10, debug=False, on_device=None):
+def discover(timeout=10, debug=False, on_device=None, stop_event=None):
     """
     Descubre dispositivos Hikvision en la red local usando el protocolo SADP nativo.
 
@@ -199,10 +199,14 @@ def discover(timeout=10, debug=False, on_device=None):
         timeout: Tiempo máximo de espera en segundos (default: 10).
         debug: Si True, imprime información de depuración.
         on_device: Callback opcional llamado al recibir cada MAC nueva.
+        stop_event: threading.Event opcional para cancelar el escaneo de inmediato.
 
     Returns:
         Lista de diccionarios, uno por cada dispositivo descubierto.
     """
+    if stop_event is not None and stop_event.is_set():
+        return []
+
     devices = {}  # Clave: MAC normalizada, para deduplicar
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP) as sock:
@@ -291,6 +295,9 @@ def discover(timeout=10, debug=False, on_device=None):
         resent = False
 
         while True:
+            if stop_event is not None and stop_event.is_set():
+                break
+
             remaining = end_time - time.monotonic()
             if remaining <= 0:
                 break
@@ -310,7 +317,9 @@ def discover(timeout=10, debug=False, on_device=None):
                 except Exception:
                     pass
 
-            ready, _, _ = select.select([sock], [], [], min(remaining, 0.5))
+            ready, _, _ = select.select([sock], [], [], min(remaining, 0.1))
+            if stop_event is not None and stop_event.is_set():
+                break
             if not ready:
                 continue
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.6 — 2026-12-16
+
+- Close the window immediately without prompting even while an SADP scan is still running, with cooperative scan cancellation.
+- Fix `QMessageBox`/`QDialog` contrast so dialog text stays readable on dark Ubuntu desktop themes.
+- Add a signed APT repository workflow on GitHub Pages (`gh-pages`) and bundle the APT keyring and DEB822 `.sources` entry in the `.deb` package for automatic `sudo apt update && sudo apt upgrade` updates.
+
 ## 1.0.5 — 2026-10-27
 
 - Show each device as its SADP response arrives instead of waiting for the scan timeout; keep one row per MAC.

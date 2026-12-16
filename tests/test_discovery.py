@@ -1,3 +1,4 @@
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -45,4 +46,27 @@ class DiscoveryTests(unittest.TestCase):
             factory.return_value.recvfrom.side_effect = lambda *args: next(packets)
             self.assertEqual(len(discover(timeout=1, on_device=arrivals.append)), 1)
             self.assertEqual([device['ip'] for device in arrivals], [ADDRESS[0]])
+            factory.return_value.__exit__.assert_called_once()
+
+    def test_stop_event_aborts_discovery_without_waiting(self):
+        stop_event = threading.Event()
+        stop_event.set()
+        with patch('sadp_discover.socket.socket') as factory:
+            self.assertEqual(discover(timeout=10, stop_event=stop_event), [])
+            factory.assert_not_called()
+
+    def test_stop_event_interrupts_active_listen_loop(self):
+        stop_event = threading.Event()
+
+        def fake_select(*args):
+            stop_event.set()
+            return ([], [], [])
+
+        with patch('sadp_discover.socket.socket') as factory, \
+                patch('sadp_discover.get_interface_ips', return_value=['192.168.10.178']), \
+                patch('sadp_discover.get_broadcast_addrs', return_value=[]), \
+                patch('sadp_discover.select.select', side_effect=fake_select) as select_mock:
+            factory.return_value.__enter__.return_value = factory.return_value
+            self.assertEqual(discover(timeout=10, stop_event=stop_event), [])
+            select_mock.assert_called_once()
             factory.return_value.__exit__.assert_called_once()
