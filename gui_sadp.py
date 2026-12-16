@@ -9,12 +9,53 @@ import os
 import shutil
 import threading
 from xml.sax.saxutils import escape
-from PyQt6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
-                             QHBoxLayout, QPushButton, QTableWidget, 
-                             QTableWidgetItem, QHeaderView, QMessageBox, QLabel, QProgressBar,
-                             QFrame, QScrollArea, QCheckBox, QLineEdit, QFileDialog, QMenu, QToolButton)
-from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSettings
-from PyQt6.QtGui import QIcon, QAction, QActionGroup
+from qt_compat import (
+    CHECK_CHECKED,
+    CHECK_UNCHECKED,
+    ECHO_PASSWORD,
+    FRAME_HLINE,
+    FRAME_NO_FRAME,
+    FRAME_STYLED_PANEL,
+    FRAME_SUNKEN,
+    HEADER_FIXED,
+    HEADER_INTERACTIVE,
+    ITEM_IS_EDITABLE,
+    ITEM_IS_ENABLED,
+    ITEM_IS_SELECTABLE,
+    ITEM_IS_USER_CHECKABLE,
+    MSG_NO,
+    MSG_YES,
+    SELECT_ROWS,
+    SORT_ASCENDING,
+    TOOLBUTTON_INSTANT_POPUP,
+    QAction,
+    QActionGroup,
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QIcon,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QScrollArea,
+    QSettings,
+    QTableWidget,
+    QTableWidgetItem,
+    QThread,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+    Qt,
+    enum_value,
+    pyqtSignal,
+)
 
 from i18n import t, translate_device_type, traducir_tipo_dispositivo
 from sadp_operations import (CSV_FIELDS, normalize_mac, parse_update_response,
@@ -25,7 +66,7 @@ class SortableItem(QTableWidgetItem):
     """QTableWidgetItem que soporta clave de ordenación personalizada."""
     def __init__(self, text: str, sort_key=None):
         super().__init__(text)
-        self.setFlags(self.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self.setFlags(self.flags() & ~ITEM_IS_EDITABLE)
         self.sort_key = sort_key if sort_key is not None else text
 
     def __lt__(self, other):
@@ -342,7 +383,7 @@ class SADPGui(QMainWindow):
         self.btn_settings = QToolButton()
         self.btn_settings.setText("⋯")
         self.btn_settings.setFixedSize(36, 36)
-        self.btn_settings.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.btn_settings.setPopupMode(TOOLBUTTON_INSTANT_POPUP)
         self.settings_menu = QMenu(self)
         self.language_menu = self.settings_menu.addMenu("")
         self.language_menu.setMinimumWidth(180)
@@ -417,16 +458,16 @@ class SADPGui(QMainWindow):
         self.tabla.verticalHeader().setDefaultSectionSize(33)
         
         header = self.tabla.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+        header.setSectionResizeMode(HEADER_INTERACTIVE)
         header.setStretchLastSection(True)
         for column, width in enumerate((35, 140, 148, 160, 160, 100, 80, 210)):
             self.tabla.setColumnWidth(column, width)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        header.setSectionResizeMode(0, HEADER_FIXED)
         self.tabla.setColumnWidth(0, 35)
         header.setSectionsClickable(True)
         header.setSortIndicatorShown(True)
         
-        self.tabla.setSelectionBehavior(self.tabla.SelectionBehavior.SelectRows)
+        self.tabla.setSelectionBehavior(SELECT_ROWS)
         self.tabla.cellClicked.connect(self.seleccionar_fila)
         self.tabla.cellDoubleClicked.connect(self.doble_clic_celda)
         self.tabla.cellChanged.connect(self.modelo_celda_cambiada)
@@ -441,8 +482,8 @@ class SADPGui(QMainWindow):
 
         # Older saved headers used Stretch, which compressed addresses when the
         # network panel opened. Keep wider saved widths/order and readable minima.
-        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
+        header.setSectionResizeMode(HEADER_INTERACTIVE)
+        header.setSectionResizeMode(0, HEADER_FIXED)
         self.tabla.setColumnWidth(0, 35)
         header.setStretchLastSection(True)
         for column, width in enumerate((35, 140, 148, 160, 160, 100, 80, 210)):
@@ -455,7 +496,7 @@ class SADPGui(QMainWindow):
             sort_order = self.settings.value("sortOrderV4")
             if sort_col is not None:
                 sort_col = int(sort_col)
-                sort_order = int(sort_order) if sort_order is not None else Qt.SortOrder.AscendingOrder.value
+                sort_order = int(sort_order) if sort_order is not None else enum_value(SORT_ASCENDING)
                 self.tabla.sortItems(sort_col, Qt.SortOrder(sort_order))
         except Exception:
             pass
@@ -470,7 +511,7 @@ class SADPGui(QMainWindow):
         # --- COLUMNA DERECHA (Panel Modificar - Desplegable) ---
         # ==========================================
         self.panel_modificar = QFrame()
-        self.panel_modificar.setFrameShape(QFrame.Shape.StyledPanel)
+        self.panel_modificar.setFrameShape(FRAME_STYLED_PANEL)
         self.panel_modificar.setObjectName("PanelModificar")
         self.panel_modificar.setStyleSheet("""
             #PanelModificar {
@@ -514,7 +555,7 @@ class SADPGui(QMainWindow):
         # Scroll Area para que todos los campos entren cómodamente
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
-        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_area.setFrameShape(FRAME_NO_FRAME)
         scroll_area.setStyleSheet("background-color: transparent;")
         
         scroll_widget = QWidget()
@@ -603,8 +644,8 @@ class SADPGui(QMainWindow):
 
         # Línea divisoria para verificación de seguridad
         linea = QFrame()
-        linea.setFrameShape(QFrame.Shape.HLine)
-        linea.setFrameShadow(QFrame.Shadow.Sunken)
+        linea.setFrameShape(FRAME_HLINE)
+        linea.setFrameShadow(FRAME_SUNKEN)
         linea.setStyleSheet("color: #E5E7EB;")
         self.scroll_layout.addWidget(linea)
 
@@ -616,7 +657,7 @@ class SADPGui(QMainWindow):
         self.lbl_password = QLabel()
         self.scroll_layout.addWidget(self.lbl_password)
         self.txt_password = QLineEdit()
-        self.txt_password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.txt_password.setEchoMode(ECHO_PASSWORD)
         self.txt_password.setEnabled(False)
         self.scroll_layout.addWidget(self.txt_password)
 
@@ -758,7 +799,7 @@ class SADPGui(QMainWindow):
 
     def toggle_dhcp_fields(self, state):
         """Habilita o deshabilita los campos de IP si DHCP está activo"""
-        is_dhcp = (state == Qt.CheckState.Checked.value)
+        is_dhcp = (enum_value(state) == enum_value(CHECK_CHECKED))
         # Si DHCP está activado, los campos de IP se autodefinen por la red, por ende se desactivan
         self.txt_ip.setDisabled(is_dhcp)
         self.txt_subnet.setDisabled(is_dhcp)
@@ -848,8 +889,8 @@ class SADPGui(QMainWindow):
             
             # Checkbox en la columna 0 (SADP original style)
             chk_item = QTableWidgetItem()
-            chk_item.setFlags(Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
-            chk_item.setCheckState(Qt.CheckState.Unchecked)
+            chk_item.setFlags(ITEM_IS_USER_CHECKABLE | ITEM_IS_ENABLED | ITEM_IS_SELECTABLE)
+            chk_item.setCheckState(CHECK_UNCHECKED)
             self.tabla.setItem(row_position, 0, chk_item)
 
             # IP (columna 1)
@@ -870,7 +911,7 @@ class SADPGui(QMainWindow):
             modelo_guardado = self.settings.value(f"modelo/{mac_text.upper()}", default_modelo)
             disp['modelo'] = str(modelo_guardado) if modelo_guardado is not None else default_modelo
             modelo_item = SortableItem(disp['modelo'], sort_key=disp['modelo'])
-            modelo_item.setFlags(modelo_item.flags() | Qt.ItemFlag.ItemIsEditable)
+            modelo_item.setFlags(modelo_item.flags() | ITEM_IS_EDITABLE)
             self.tabla.setItem(row_position, 3, modelo_item)
 
             # Tipo de Dispositivo (columna 4)
@@ -912,7 +953,7 @@ class SADPGui(QMainWindow):
     def save_sort_indicator(self, index: int, order: Qt.SortOrder):
         try:
             self.settings.setValue("sortColumnV4", int(index))
-            self.settings.setValue("sortOrderV4", order.value)
+            self.settings.setValue("sortOrderV4", enum_value(order))
         except Exception:
             pass
 
@@ -1007,10 +1048,10 @@ class SADPGui(QMainWindow):
             for r in range(self.tabla.rowCount()):
                 item = self.tabla.item(r, 0)
                 if item:
-                    item.setCheckState(Qt.CheckState.Unchecked)
+                    item.setCheckState(CHECK_UNCHECKED)
             curr_item = self.tabla.item(row, 0)
             if curr_item:
-                curr_item.setCheckState(Qt.CheckState.Checked)
+                curr_item.setCheckState(CHECK_CHECKED)
         finally:
             self.tabla.blockSignals(False)
 
@@ -1082,7 +1123,7 @@ class SADPGui(QMainWindow):
         self.txt_password.setEnabled(True)
         self.btn_modify.setEnabled(True)
         self.btn_unbind.setEnabled(True)
-        self.toggle_dhcp_fields(self.chk_dhcp.checkState().value)
+        self.toggle_dhcp_fields(enum_value(self.chk_dhcp.checkState()))
 
     def doble_clic_celda(self, row, column):
         """Maneja el doble clic en la IP (columna 1) para abrir en el navegador"""
@@ -1214,9 +1255,9 @@ class SADPGui(QMainWindow):
             self,
             self.t("confirm_unbind_title"),
             self.t("confirm_unbind_msg", mac=mac),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            MSG_YES | MSG_NO
         )
-        if confirmacion != QMessageBox.StandardButton.Yes:
+        if confirmacion != MSG_YES:
             return
 
         binario_path = obtener_binario_path()

@@ -17,7 +17,7 @@ PKG_NAME="hikvision-sadp-gui_${VERSION}_amd64"
 PKG_DIR="$BUILD_DIR/$PKG_NAME"
 APP_DIR="$PKG_DIR/opt/hikvision-sadp"
 mkdir -p "$PKG_DIR/DEBIAN" "$APP_DIR" "$PKG_DIR/usr/bin" "$PKG_DIR/usr/share/applications" "$PKG_DIR/usr/share/doc/hikvision-sadp-gui"
-for module in gui_sadp.py sadp_discover.py sadp_operations.py network_setup.py i18n.py; do
+for module in gui_sadp.py qt_compat.py sadp_discover.py sadp_operations.py network_setup.py i18n.py; do
     install -m 644 "$ROOT_DIR/$module" "$APP_DIR/"
 done
 install -m 755 "$BUILD_DIR/helper/sadp-linux-amd64" "$APP_DIR/"

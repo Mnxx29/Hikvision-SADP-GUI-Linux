@@ -1036,7 +1036,7 @@ sadp-gui</pre>
           <!-- Tab 3: Other Distros / Tarball -->
           <div class="tab-panel" id="panel-tarball" role="tabpanel">
             <div class="panel-meta">
-              <p class="panel-desc" data-i18n="tar_desc">Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.2+ e iproute2.</p>
+              <p class="panel-desc" data-i18n="tar_desc">Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.2+ (o PyQt5 5.15+) e iproute2.</p>
               <button type="button" class="copy-btn" data-copy="cmd-tar">Copiar</button>
             </div>
             <pre class="cmd" id="cmd-tar"># Fedora:   sudo dnf install python3 python3-pyqt6 iproute
@@ -1080,7 +1080,7 @@ bash setup-produccion.sh</pre>
               <span class="compat-name">Debian 12 / Mint / Pop!</span>
               <span class="pill red">APT / .deb</span>
             </div>
-            <p data-i18n="compat_2">Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6 6.2+.</p>
+            <p data-i18n="compat_2">Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6/PyQt5.</p>
           </div>
           <div class="compat-card">
             <div class="compat-top">
@@ -1209,13 +1209,13 @@ bash setup-produccion.sh</pre>
           apt_remove: 'Desinstalar limpio:',
           deb_desc: 'Descarga el paquete firmado para Ubuntu/Debian amd64. Desde v1.0.6 el propio .deb registra el repositorio APT automáticamente.',
           all_releases: 'Ver todos los releases',
-          tar_desc: 'Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.2+ e iproute2.',
+          tar_desc: 'Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.2+ (o PyQt5 5.15+) e iproute2.',
           tar_note: 'No mezcles instalación tarball con el paquete <code>.deb</code>. Para quitarla usa <code>sudo bash uninstall.sh</code>.',
           src_desc: 'Compila el auxiliar Go fijado y construye el paquete Debian reproducible localmente (requiere Git, dpkg-dev y Go 1.21+).',
           src_note: 'Genera e instala el mismo paquete <code>.deb</code> con reglas limpias de red.',
           st_verified: 'Verificado',
           compat_1: 'Soporte nativo LTS (GNOME Wayland/X11, amd64, APT firmado).',
-          compat_2: 'Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6 6.2+.',
+          compat_2: 'Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6/PyQt5.',
           compat_3: 'Paquete genérico Linux amd64 con instalador y desinstalador propios.',
           compat_4: 'El descubrimiento en Python es portable; el auxiliar Go requiere compilación local.',
           sec_net_code: '03 // TRANSPARENCIA DEL SISTEMA',
@@ -1266,13 +1266,13 @@ bash setup-produccion.sh</pre>
           apt_remove: 'Clean removal:',
           deb_desc: 'Download the Debian/Ubuntu amd64 package directly. Starting with v1.0.6, the .deb registers the APT repository automatically.',
           all_releases: 'Browse all releases',
-          tar_desc: 'For Fedora, Arch, openSUSE, and other x86_64 Linux distributions. Install Python 3.9+, PyQt6 6.2+, and iproute2 first.',
+          tar_desc: 'For Fedora, Arch, openSUSE, and other x86_64 Linux distributions. Install Python 3.9+, PyQt6 6.2+ (or PyQt5 5.15+), and iproute2 first.',
           tar_note: 'Do not mix tarball and <code>.deb</code> installations. Remove cleanly with <code>sudo bash uninstall.sh</code>.',
           src_desc: 'Builds the pinned Go helper and packages the same reproducible Debian package locally (requires Git, dpkg-dev, and Go 1.21+).',
           src_note: 'Produces and installs the same <code>.deb</code> package with clean network configuration.',
           st_verified: 'Verified',
           compat_1: 'Native LTS support (GNOME Wayland/X11, amd64, signed APT).',
-          compat_2: 'Supported via signed APT repo or .deb with Python 3.9+ and PyQt6 6.2+.',
+          compat_2: 'Supported via signed APT repo or .deb with Python 3.9+ and PyQt6/PyQt5.',
           compat_3: 'Generic Linux amd64 tarball with dedicated install and uninstall scripts.',
           compat_4: 'Python discovery is portable; the Go helper requires a local build.',
           sec_net_code: '03 // SYSTEM TRANSPARENCY',

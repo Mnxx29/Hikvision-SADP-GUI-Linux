@@ -8,10 +8,9 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
-    from PyQt6.QtWidgets import QApplication
-    from PyQt6.QtCore import QSettings, Qt
+    from qt_compat import ITEM_IS_EDITABLE, QApplication, QImage, QSettings, SETTINGS_INI, SETTINGS_USER
 except ImportError:
-    raise unittest.SkipTest('PyQt6 is required for the desktop tests')
+    raise unittest.SkipTest('PyQt6 or PyQt5 is required for the desktop tests')
 
 from gui_sadp import SADPGui, ModifyThread, UnbindThread, ScanThread, APP_ID
 from i18n import TRANSLATIONS
@@ -25,8 +24,8 @@ class GuiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.settings_dir = tempfile.TemporaryDirectory()
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, cls.settings_dir.name)
+        QSettings.setDefaultFormat(SETTINGS_INI)
+        QSettings.setPath(SETTINGS_INI, SETTINGS_USER, cls.settings_dir.name)
         cls.app = QApplication.instance() or QApplication([])
 
     @classmethod
@@ -57,9 +56,9 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(self.window.txt_ip.isEnabled())
 
     def test_discovered_identity_cannot_be_edited(self):
-        self.assertFalse(self.window.tabla.item(0, 1).flags() & Qt.ItemFlag.ItemIsEditable)
-        self.assertFalse(self.window.tabla.item(0, 2).flags() & Qt.ItemFlag.ItemIsEditable)
-        self.assertTrue(self.window.tabla.item(0, 3).flags() & Qt.ItemFlag.ItemIsEditable)
+        self.assertFalse(self.window.tabla.item(0, 1).flags() & ITEM_IS_EDITABLE)
+        self.assertFalse(self.window.tabla.item(0, 2).flags() & ITEM_IS_EDITABLE)
+        self.assertTrue(self.window.tabla.item(0, 3).flags() & ITEM_IS_EDITABLE)
 
     def test_incremental_results_show_and_filter_before_scan_finishes(self):
         second = dict(DEVICE, ip='192.168.1.65', mac='aa:bb:cc:dd:ee:00')
@@ -139,7 +138,6 @@ class GuiTests(unittest.TestCase):
         self.assertGreater(self.window.tabla.horizontalScrollBar().maximum(), 0)
 
     def test_icon_has_transparent_exterior_and_opaque_artwork(self):
-        from PyQt6.QtGui import QImage
         assets = pathlib.Path(__file__).resolve().parents[1] / 'assets'
         for filename in ('hikvision-sadp.png', 'hikvision-sadp-128.png', 'hikvision-sadp-256.png'):
             image = QImage(str(assets / filename))

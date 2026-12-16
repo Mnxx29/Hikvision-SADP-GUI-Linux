@@ -18,11 +18,17 @@ jobs:
       - name: Install desktop test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-pyqt6 qt6-wayland
+          if [ "${{ matrix.os }}" = "ubuntu-22.04" ]; then
+            sudo apt-get install -y python3-pyqt5 qtwayland5
+          else
+            sudo apt-get install -y python3-pyqt6 qt6-wayland
+          fi
       - name: Unit and offscreen GUI tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: /usr/bin/python3 -m unittest discover -s tests -v
+        run: |
+          /usr/bin/python3 -c "import qt_compat; print('Testing with QT_API =', qt_compat.QT_API)"
+          /usr/bin/python3 -m unittest discover -s tests -v
       - name: Shell syntax
         run: |
           find . -path './.git' -prune -o -path './build' -prune -o -name '*.sh' -print0 | xargs -0 -r -n1 bash -n

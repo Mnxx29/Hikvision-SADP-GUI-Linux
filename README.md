@@ -29,7 +29,7 @@ Network modification and Hik-Connect unbind controls are included, but real-devi
 
 ## Requirements and validation
 
-- Python **3.9+**, PyQt6 **6.2+**, Linux with IPv4 networking and `iproute2`.
+- Python **3.9+**, PyQt6 **6.2+** (or PyQt5 **5.15+** on Ubuntu 22.04 LTS), Linux with IPv4 networking and `iproute2`.
 - The packaged helper is **Linux amd64**. Other architectures require a separate helper build.
 - The test environment is **Ubuntu Desktop 24.04 LTS amd64**. Debian 12 and other distributions are not certified by this release's VM tests.
 - Devices must share a reachable layer-2 segment with a probed interface. Different device IP subnets on the same segment are supported; this does not automatically cross routers or VLAN boundaries.
