@@ -18,3 +18,23 @@ Description: Hikvision SADP GUI Tool for Linux
  Hikvision IP cameras, NVRs, DVRs, and intercoms on your local network
  and across subnets without Wine.
 
+Package: hikvision-sadp-gui
+Version: 1.0.7
+Architecture: amd64
+Maintainer: Mnxx29
+Depends: python3 (>= 3.9), python3-pyqt6 (>= 6.2) | python3-pyqt5 (>= 5.15), iproute2, procps
+Recommends: qt6-wayland | qtwayland5
+Filename: pool/main/hikvision-sadp-gui_1.0.7_amd64.deb
+Size: 4518348
+MD5sum: 0c4beb9b3318e8295d510bbb10abb443
+SHA1: cfced62da719f10503d8a65509bc354d068b7b89
+SHA256: 3473694cd70f639c3a68d1fe1a1f1802f48685990266d31613e8d0ef36c1361f
+Section: net
+Priority: optional
+Homepage: https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux
+Description: Hikvision SADP GUI Tool for Linux
+ A native Linux graphical interface (PyQt6) alternative
+ to Hikvision's official SADP Tool. Discovers, configures, and manages
+ Hikvision IP cameras, NVRs, DVRs, and intercoms on your local network
+ and across subnets without Wine.
+
