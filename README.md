@@ -40,8 +40,8 @@ Network modification and Hik-Connect unbind controls are included, but real-devi
 ### Via APT repository (automatic updates with `apt upgrade`)
 
 ```bash
-curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg | sudo tee /usr/share/keyrings/hikvision-sadp-gui.gpg >/dev/null
-curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources | sudo tee /etc/apt/sources.list.d/hikvision-sadp-gui.sources >/dev/null
+sudo wget -qO /usr/share/keyrings/hikvision-sadp-gui.gpg https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg
+sudo wget -qO /etc/apt/sources.list.d/hikvision-sadp-gui.sources https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources
 sudo apt update && sudo apt install -y hikvision-sadp-gui
 sadp-gui
 ```

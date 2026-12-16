@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SADP for Linux — Descubrimiento nativo Hikvision para Linux</title>
+  <meta name="description" content="Aplicación nativa en Linux (Python/PyQt6) para descubrir, inspeccionar y administrar dispositivos Hikvision en red local sin Wine. Repositorio APT firmado para Ubuntu y Debian.">
+  <meta property="og:title" content="SADP for Linux">
+  <meta property="og:description" content="Herramienta nativa de escritorio en Linux para descubrir cámaras, NVRs e intercomunicadores Hikvision en milisegundos.">
+  <meta property="og:image" content="https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/assets/GUI.png">
+  <link rel="icon" type="image/png" sizes="128x128" href="assets/hikvision-sadp-128.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c0e;
+      --bg-elevated: #111418;
+      --bg-panel: #15191f;
+      --bg-code: #080a0c;
+      --border: #232931;
+      --border-strong: #323a45;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --red: #e11d24;
+      --red-hover: #f02d34;
+      --red-soft: rgba(225, 29, 36, 0.12);
+      --red-border: rgba(225, 29, 36, 0.4);
+      --green: #22c55e;
+      --sans: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 48px 48px;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    p code, li code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      color: var(--text);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.08rem 0.36rem;
+      border-radius: 4px;
+    }
+
+    .container {
+      width: min(var(--max-w), calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    /* ── Top Navigation ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 12, 14, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+    }
+
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.16rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      border-radius: 5px;
+      overflow: hidden;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .lang-toggle button {
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      padding: 0.38rem 0.58rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .lang-toggle button.active {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .icon-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.42rem 0.8rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-link:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-panel);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 4.5rem 0 3rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 3px var(--red-soft);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0 0 1.1rem;
+      font-size: clamp(2.25rem, 4.4vw, 3.45rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+    }
+
+    h1 .accent { color: var(--red); }
+
+    .hero-lead {
+      margin: 0 0 1.9rem;
+      color: var(--text-muted);
+      font-size: 1.06rem;
+      max-width: 50ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.8rem 1.3rem;
+      border-radius: 6px;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .btn-primary:hover {
+      background: var(--red-hover);
+      border-color: var(--red-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #1c222a;
+      border-color: #46505e;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    .meta-strip span::before {
+      content: "/";
+      color: var(--red);
+      margin-right: 0.45rem;
+      font-weight: 600;
+    }
+
+    /* ── Product Window Frame ── */
+    .app-frame {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.95rem;
+      background: #0f1216;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .window-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2b323b;
+      display: block;
+    }
+
+    .window-dots i:first-child { background: var(--red); }
+
+    .app-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── Telemetry Specs Bar ── */
+    .specs-bar {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .spec-cell {
+      padding: 1.35rem 1.25rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .spec-cell:last-child { border-right: 0; }
+
+    .spec-val {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+
+    .spec-val em {
+      font-style: normal;
+      color: var(--red);
+    }
+
+    .spec-label {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Sections ── */
+    section.block {
+      padding: 4.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.25rem;
+      flex-wrap: wrap;
+    }
+
+    .section-code {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--red);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 48ch;
+      font-size: 0.95rem;
+    }
+
+    /* ── Features Grid ── */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .feat-card {
+      background: var(--bg-elevated);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .feat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .feat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+    }
+
+    .feat-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .feat-card h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .feat-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* ── Install Terminal Section ── */
+    .install-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .distro-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: #0e1115;
+      border-bottom: 1px solid var(--border);
+      padding: 0.45rem 0.5rem 0;
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-bottom: 0;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.65rem 1rem;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--bg-code);
+      color: var(--text);
+      border-color: var(--border);
+      position: relative;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .badge-rec {
+      font-size: 0.66rem;
+      background: var(--red-soft);
+      color: #ff6b70;
+      border: 1px solid var(--red-border);
+      padding: 0.08rem 0.38rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 1.5rem;
+      background: var(--bg-code);
+    }
+
+    .tab-panel.active { display: block; }
+
+    .panel-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-panel);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 0.42rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--red);
+      background: #1a1f26;
+    }
+
+    .copy-btn.copied {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    pre.cmd {
+      margin: 0;
+      padding: 1.15rem 1.25rem;
+      background: #050709;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.7;
+      color: #e5e7eb;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .cmd-note {
+      margin: 0.95rem 0 0;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      align-items: center;
+    }
+
+    .cmd-note code {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .cmd-note a {
+      color: #ff6b70;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ── Compatibility Matrix ── */
+    .compat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .compat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 1rem 1.1rem;
+    }
+
+    .compat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .compat-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0.12rem 0.42rem;
+      border-radius: 3px;
+      text-transform: uppercase;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .pill.ok {
+      border-color: rgba(34, 197, 94, 0.4);
+      background: rgba(34, 197, 94, 0.1);
+      color: #4ade80;
+    }
+
+    .pill.red {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      color: #ff6b70;
+    }
+
+    .compat-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Trust / Security Architecture ── */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .trust-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.6rem;
+    }
+
+    .trust-panel h3 {
+      margin: 0 0 1rem;
+      font-size: 1.05rem;
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 0.7rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .check-list li::before {
+      content: "▸";
+      color: var(--red);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .check-list strong { color: var(--text); font-weight: 600; }
+
+    .artifact-links {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .artifact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .artifact-row:hover { border-color: var(--red-border); }
+    .artifact-row span { color: var(--text-muted); }
+    .artifact-row b { color: var(--text); font-weight: 500; }
+
+    .fpr-box {
+      margin-top: 0.9rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--red);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .fpr-box strong {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 2.5rem 0 3rem;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    .disclaimer {
+      max-width: 66ch;
+      margin: 0.6rem 0 0;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid, .trust-grid { grid-template-columns: 1fr; }
+      .specs-grid, .compat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-cell { border-bottom: 1px solid var(--border); }
+      .spec-cell:nth-child(2n) { border-right: 0; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 620px) {
+      .feat-grid, .specs-grid, .compat-grid { grid-template-columns: 1fr; }
+      .spec-cell { border-right: 0; }
+      .hero { padding: 3rem 0 2.5rem; }
+      section.block { padding: 3rem 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <img src="assets/hikvision-sadp-256.png" alt="SADP for Linux">
+        <span>SADP for Linux</span>
+        <span class="ver-pill">v@VERSION@</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#funciones" data-i18n="nav_features">Funciones</a>
+        <a href="#instalar" data-i18n="nav_install">Instalar</a>
+        <a href="#arquitectura" data-i18n="nav_security">Red y firmas</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Idioma">
+          <button type="button" class="active" data-lang="es">ES</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <a class="icon-link" href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.26 5.69.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="status-dot"></span>
+            <span data-i18n="hero_eyebrow">LINUX NATIVO · SIN WINE · PYTHON + PYQT6</span>
+          </div>
+          <h1 data-i18n-html="hero_title">Descubre cámaras Hikvision en Linux <span class="accent">al instante.</span></h1>
+          <p class="hero-lead" data-i18n-html="hero_lead">
+            Alternativa nativa de escritorio a SADP Tool para equipos de terreno y administradores Linux. Escanea multicast y broadcast en capa 2, lista los equipos apenas responden y se actualiza solo con <code>apt upgrade</code>.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_amd64.deb">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="cta_download">Descargar .deb (v@VERSION@)</span>
+            </a>
+            <a class="btn btn-secondary" href="#instalar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span data-i18n="cta_apt">Instalar vía APT</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux" target="_blank" rel="noopener" data-i18n="cta_repo">
+              Ver repositorio
+            </a>
+          </div>
+
+          <div class="meta-strip">
+            <span>Ubuntu 24.04 LTS</span>
+            <span>Linux amd64</span>
+            <span>UDP 37020</span>
+            <span>MIT License</span>
+          </div>
+        </div>
+
+        <div class="app-frame">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>sadp-gui — Ubuntu 24.04 LTS · PyQt6</span>
+            <span>v@VERSION@</span>
+          </div>
+          <img src="assets/GUI.png" alt="Interfaz de SADP for Linux mostrando equipos Hikvision descubiertos en red local">
+        </div>
+      </div>
+    </section>
+
+    <!-- Specs Strip -->
+    <div class="specs-bar">
+      <div class="container specs-grid">
+        <div class="spec-cell">
+          <div class="spec-val">&lt; <em>0.1s</em></div>
+          <div class="spec-label" data-i18n="spec_1">Primer equipo en pantalla (streaming en vivo)</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val"><em>0</em> sudoers</div>
+          <div class="spec-label" data-i18n="spec_2">Abre y escanea como usuario normal sin root</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val"><em>APT</em> + GPG</div>
+          <div class="spec-label" data-i18n="spec_3">Actualizaciones automáticas con apt upgrade</div>
+        </div>
+        <div class="spec-cell">
+          <div class="spec-val"><em>ES</em> / EN</div>
+          <div class="spec-label" data-i18n="spec_4">Interfaz bilingüe + exportación CSV con serie</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section class="block" id="funciones">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-code" data-i18n="sec_feat_code">01 // CAPACIDADES</span>
+            <h2 data-i18n="sec_feat_title">Pensado para trabajo rápido en terreno</h2>
+          </div>
+          <p class="section-sub" data-i18n="sec_feat_sub">
+            Sin máquinas virtuales de Windows, sin Wine y sin bloqueos innecesarios cuando solo necesitas entrar, ver una IP y salir.
+          </p>
+        </div>
+
+        <div class="feat-grid">
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+              </div>
+              <span class="feat-tag">UDP 37020 · L2</span>
+            </div>
+            <h3 data-i18n="feat_1_t">Descubrimiento progresivo sin duplicados</h3>
+            <p data-i18n="feat_1_p">Envía sondas SADP multicast (239.255.255.250) y broadcast en todas las interfaces activas. Cada cámara, NVR o citófono aparece al instante y se deduplica por dirección MAC, incluso si tiene IP de otra subred en el mismo segmento.</p>
+          </article>
+
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
+              <span class="feat-tag">FAST WORKFLOW</span>
+            </div>
+            <h3 data-i18n="feat_2_t">Acceso directo y cierre instantáneo</h3>
+            <p data-i18n="feat_2_p">Filtra y ordena mientras llegan resultados. Haz doble clic en cualquier IPv4 para abrir su interfaz web directo en tu navegador, y cierra el programa con la X al instante sin diálogos que te frenen.</p>
+          </article>
+
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </div>
+              <span class="feat-tag">CSV + CLI</span>
+            </div>
+            <h3 data-i18n="feat_3_t">Inventario CSV y diagnóstico por consola</h3>
+            <p data-i18n-html="feat_3_p">Guarda etiquetas locales de modelo por MAC, exporta reportes CSV con número de serie completo o ejecuta <code>sadp_discover.py --csv</code> directamente desde terminal para scripts y auditorías.</p>
+          </article>
+
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <span class="feat-tag">SAFE OPS</span>
+            </div>
+            <h3 data-i18n="feat_4_t">Operaciones con confirmación explícita</h3>
+            <p data-i18n="feat_4_p">Incluye modificación de red IPv4/DHCP y desvinculación Hik-Connect/Ezviz mediante un auxiliar Go fijado por commit. Nunca reenvía órdenes a ciegas y solo marca éxito con confirmación SADP real del equipo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation & Compatible Linux Distros -->
+    <section class="block" id="instalar">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-code" data-i18n="sec_inst_code">02 // INSTALACIÓN Y COMPATIBILIDAD</span>
+            <h2 data-i18n="sec_inst_title">Instala una vez, actualiza con APT</h2>
+          </div>
+          <p class="section-sub" data-i18n="sec_inst_sub">
+            Elige tu distribución Linux. En Ubuntu y derivados el repositorio APT firmado mantiene la aplicación al día automáticamente.
+          </p>
+        </div>
+
+        <div class="install-shell">
+          <div class="distro-tabs" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" data-tab="apt">
+              <span>Ubuntu / Debian / Mint</span>
+              <span class="badge-rec" data-i18n="badge_rec">APT</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="deb">
+              <span>Paquete .deb</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="tarball">
+              <span>Fedora / Arch / Tarball</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="source">
+              <span data-i18n="tab_source">Desde código fuente</span>
+            </button>
+          </div>
+
+          <!-- Tab 1: APT Repo -->
+          <div class="tab-panel active" id="panel-apt" role="tabpanel">
+            <div class="panel-meta">
+              <p class="panel-desc" data-i18n-html="apt_desc">Funciona igual en un equipo nuevo o para migrar desde 1.0.5. Luego se actualiza solo con <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.</p>
+              <button type="button" class="copy-btn" data-copy="cmd-apt">Copiar</button>
+            </div>
+            <pre class="cmd" id="cmd-apt">sudo wget -qO /usr/share/keyrings/hikvision-sadp-gui.gpg https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg
+sudo wget -qO /etc/apt/sources.list.d/hikvision-sadp-gui.sources https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources
+sudo apt update &amp;&amp; sudo apt install -y hikvision-sadp-gui</pre>
+            <div class="cmd-note">
+              <span data-i18n="apt_run">Ejecutar luego sin sudo:</span> <code>sadp-gui</code>
+              <span data-i18n="apt_remove">Desinstalar limpio:</span> <code>sudo apt remove hikvision-sadp-gui</code>
+            </div>
+          </div>
+
+          <!-- Tab 2: Manual .deb -->
+          <div class="tab-panel" id="panel-deb" role="tabpanel">
+            <div class="panel-meta">
+              <p class="panel-desc" data-i18n="deb_desc">Descarga el paquete firmado para Ubuntu/Debian amd64. Desde v1.0.6 el propio .deb registra el repositorio APT automáticamente.</p>
+              <button type="button" class="copy-btn" data-copy="cmd-deb">Copiar</button>
+            </div>
+            <pre class="cmd" id="cmd-deb">wget https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_amd64.deb
+sudo apt install -y ./hikvision-sadp-gui_@VERSION@_amd64.deb
+sadp-gui</pre>
+            <div class="cmd-note">
+              <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt (v@VERSION@)</a>
+              <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases" target="_blank" rel="noopener" data-i18n="all_releases">Ver todos los releases</a>
+            </div>
+          </div>
+
+          <!-- Tab 3: Other Distros / Tarball -->
+          <div class="tab-panel" id="panel-tarball" role="tabpanel">
+            <div class="panel-meta">
+              <p class="panel-desc" data-i18n="tar_desc">Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.4+ e iproute2.</p>
+              <button type="button" class="copy-btn" data-copy="cmd-tar">Copiar</button>
+            </div>
+            <pre class="cmd" id="cmd-tar"># Fedora:   sudo dnf install python3 python3-pyqt6 iproute
+# Arch:     sudo pacman -S python python-pyqt6 iproute2
+
+wget https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz
+tar -xzf hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz
+cd hikvision-sadp-gui_@VERSION@_linux_amd64
+sudo bash install.sh</pre>
+            <div class="cmd-note">
+              <span data-i18n-html="tar_note">No mezcles instalación tarball con el paquete <code>.deb</code>. Para quitarla usa <code>sudo bash uninstall.sh</code>.</span>
+            </div>
+          </div>
+
+          <!-- Tab 4: Source -->
+          <div class="tab-panel" id="panel-source" role="tabpanel">
+            <div class="panel-meta">
+              <p class="panel-desc" data-i18n="src_desc">Compila el auxiliar Go fijado y construye el paquete Debian reproducible localmente (requiere Git, dpkg-dev y Go 1.21+).</p>
+              <button type="button" class="copy-btn" data-copy="cmd-src">Copiar</button>
+            </div>
+            <pre class="cmd" id="cmd-src">git clone https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux.git
+cd Hikvision-SADP-GUI-Linux
+bash setup-produccion.sh</pre>
+            <div class="cmd-note">
+              <span data-i18n-html="src_note">Genera e instala el mismo paquete <code>.deb</code> con reglas limpias de red.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compatibility Cards -->
+        <div class="compat-grid">
+          <div class="compat-card">
+            <div class="compat-top">
+              <span class="compat-name">Ubuntu 24.04 LTS</span>
+              <span class="pill ok" data-i18n="st_verified">Verificado</span>
+            </div>
+            <p data-i18n="compat_1">Entorno principal de validación (GNOME Wayland/X11, amd64, APT firmado).</p>
+          </div>
+          <div class="compat-card">
+            <div class="compat-top">
+              <span class="compat-name">Debian 12 / Mint / Pop!</span>
+              <span class="pill red">APT / .deb</span>
+            </div>
+            <p data-i18n="compat_2">Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6 6.4+.</p>
+          </div>
+          <div class="compat-card">
+            <div class="compat-top">
+              <span class="compat-name">Fedora / Arch / otras</span>
+              <span class="pill">Tarball</span>
+            </div>
+            <p data-i18n="compat_3">Paquete genérico Linux amd64 con instalador y desinstalador propios.</p>
+          </div>
+          <div class="compat-card">
+            <div class="compat-top">
+              <span class="compat-name">ARM64 / otras arch</span>
+              <span class="pill">Source</span>
+            </div>
+            <p data-i18n="compat_4">El descubrimiento en Python es portable; el auxiliar Go requiere compilación local.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security, Network & Artifacts -->
+    <section class="block" id="arquitectura">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-code" data-i18n="sec_net_code">03 // TRANSPARENCIA DEL SISTEMA</span>
+            <h2 data-i18n="sec_net_title">Cero magia oculta en tu red</h2>
+          </div>
+          <p class="section-sub" data-i18n="sec_net_sub">
+            Todo lo que toca el instalador queda registrado y se revierte al desinstalar.
+          </p>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-panel">
+            <h3 data-i18n="net_title">Permisos de red y limpieza garantizada</h3>
+            <ul class="check-list">
+              <li data-i18n-html="net_1"><strong>Sin privilegios al usar:</strong> abrir la GUI y escanear no requiere root ni reglas <code>sudoers</code> sin contraseña.</li>
+              <li data-i18n-html="net_2"><strong>rp_filter reversible:</strong> aplica <code>net.ipv4.conf.{all,default}.rp_filter=2</code> en <code>/etc/sysctl.d/60-hikvision-sadp.conf</code> guardando tus valores originales para restaurarlos al quitar el paquete.</li>
+              <li data-i18n-html="net_3"><strong>Respeto total a UFW:</strong> nunca activa UFW por su cuenta; si ya está activo, añade solo las reglas UDP 37020 necesarias sin tocar tus políticas previas.</li>
+              <li data-i18n-html="net_4"><strong>Desinstalación limpia:</strong> <code>sudo apt remove hikvision-sadp-gui</code> elimina el paquete, restaura kernel/UFW y quita el archivo <code>.sources</code> y la llave GPG.</li>
+            </ul>
+          </div>
+
+          <div class="trust-panel">
+            <h3 data-i18n="art_title">Archivos del repositorio APT y releases</h3>
+            <div class="artifact-links">
+              <a class="artifact-row" href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_amd64.deb">
+                <b>hikvision-sadp-gui_@VERSION@_amd64.deb</b>
+                <span>Debian / Ubuntu</span>
+              </a>
+              <a class="artifact-row" href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz">
+                <b>hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz</b>
+                <span>Linux amd64</span>
+              </a>
+              <a class="artifact-row" href="hikvision-sadp-gui.gpg">
+                <b>hikvision-sadp-gui.gpg</b>
+                <span>Keyring binario</span>
+              </a>
+              <a class="artifact-row" href="hikvision-sadp-gui.sources">
+                <b>hikvision-sadp-gui.sources</b>
+                <span>DEB822 source</span>
+              </a>
+            </div>
+            <div class="fpr-box">
+              <strong>APT GPG Fingerprint</strong>
+              @GPG_FPR@
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--text);">SADP for Linux</strong> · v@VERSION@ · MIT License
+        <p class="disclaimer" data-i18n="disclaimer">
+          Proyecto comunitario independiente, sin afiliación ni respaldo de Hikvision. Hikvision, EZVIZ, Hik-Connect y SADP pertenecen a sus respectivos propietarios y se utilizan únicamente para identificar equipos compatibles.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const I18N = {
+        es: {
+          nav_features: 'Funciones',
+          nav_install: 'Instalar',
+          nav_security: 'Red y firmas',
+          hero_eyebrow: 'LINUX NATIVO · SIN WINE · PYTHON + PYQT6',
+          hero_title: 'Descubre cámaras Hikvision en Linux <span class="accent">al instante.</span>',
+          hero_lead: 'Alternativa nativa de escritorio a SADP Tool para equipos de terreno y administradores Linux. Escanea multicast y broadcast en capa 2, lista los equipos apenas responden y se actualiza solo con <code>apt upgrade</code>.',
+          cta_download: 'Descargar .deb (v@VERSION@)',
+          cta_apt: 'Instalar vía APT',
+          cta_repo: 'Ver repositorio',
+          spec_1: 'Primer equipo en pantalla (streaming en vivo)',
+          spec_2: 'Abre y escanea como usuario normal sin root',
+          spec_3: 'Actualizaciones automáticas con apt upgrade',
+          spec_4: 'Interfaz bilingüe + exportación CSV con serie',
+          sec_feat_code: '01 // CAPACIDADES',
+          sec_feat_title: 'Pensado para trabajo rápido en terreno',
+          sec_feat_sub: 'Sin máquinas virtuales de Windows, sin Wine y sin bloqueos innecesarios cuando solo necesitas entrar, ver una IP y salir.',
+          feat_1_t: 'Descubrimiento progresivo sin duplicados',
+          feat_1_p: 'Envía sondas SADP multicast (239.255.255.250) y broadcast en todas las interfaces activas. Cada cámara, NVR o citófono aparece al instante y se deduplica por dirección MAC, incluso si tiene IP de otra subred en el mismo segmento.',
+          feat_2_t: 'Acceso directo y cierre instantáneo',
+          feat_2_p: 'Filtra y ordena mientras llegan resultados. Haz doble clic en cualquier IPv4 para abrir su interfaz web directo en tu navegador, y cierra el programa con la X al instante sin diálogos que te frenen.',
+          feat_3_t: 'Inventario CSV y diagnóstico por consola',
+          feat_3_p: 'Guarda etiquetas locales de modelo por MAC, exporta reportes CSV con número de serie completo o ejecuta <code>sadp_discover.py --csv</code> directamente desde terminal para scripts y auditorías.',
+          feat_4_t: 'Operaciones con confirmación explícita',
+          feat_4_p: 'Incluye modificación de red IPv4/DHCP y desvinculación Hik-Connect/Ezviz mediante un auxiliar Go fijado por commit. Nunca reenvía órdenes a ciegas y solo marca éxito con confirmación SADP real del equipo.',
+          sec_inst_code: '02 // INSTALACIÓN Y COMPATIBILIDAD',
+          sec_inst_title: 'Instala una vez, actualiza con APT',
+          sec_inst_sub: 'Elige tu distribución Linux. En Ubuntu y derivados el repositorio APT firmado mantiene la aplicación al día automáticamente.',
+          badge_rec: 'APT',
+          tab_source: 'Desde código fuente',
+          apt_desc: 'Funciona igual en un equipo nuevo o para migrar desde 1.0.5. Luego se actualiza solo con <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.',
+          apt_run: 'Ejecutar luego sin sudo:',
+          apt_remove: 'Desinstalar limpio:',
+          deb_desc: 'Descarga el paquete firmado para Ubuntu/Debian amd64. Desde v1.0.6 el propio .deb registra el repositorio APT automáticamente.',
+          all_releases: 'Ver todos los releases',
+          tar_desc: 'Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.4+ e iproute2.',
+          tar_note: 'No mezcles instalación tarball con el paquete <code>.deb</code>. Para quitarla usa <code>sudo bash uninstall.sh</code>.',
+          src_desc: 'Compila el auxiliar Go fijado y construye el paquete Debian reproducible localmente (requiere Git, dpkg-dev y Go 1.21+).',
+          src_note: 'Genera e instala el mismo paquete <code>.deb</code> con reglas limpias de red.',
+          st_verified: 'Verificado',
+          compat_1: 'Entorno principal de validación (GNOME Wayland/X11, amd64, APT firmado).',
+          compat_2: 'Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6 6.4+.',
+          compat_3: 'Paquete genérico Linux amd64 con instalador y desinstalador propios.',
+          compat_4: 'El descubrimiento en Python es portable; el auxiliar Go requiere compilación local.',
+          sec_net_code: '03 // TRANSPARENCIA DEL SISTEMA',
+          sec_net_title: 'Cero magia oculta en tu red',
+          sec_net_sub: 'Todo lo que toca el instalador queda registrado y se revierte al desinstalar.',
+          net_title: 'Permisos de red y limpieza garantizada',
+          net_1: '<strong>Sin privilegios al usar:</strong> abrir la GUI y escanear no requiere root ni reglas <code>sudoers</code> sin contraseña.',
+          net_2: '<strong>rp_filter reversible:</strong> aplica <code>net.ipv4.conf.{all,default}.rp_filter=2</code> en <code>/etc/sysctl.d/60-hikvision-sadp.conf</code> guardando tus valores originales para restaurarlos al quitar el paquete.',
+          net_3: '<strong>Respeto total a UFW:</strong> nunca activa UFW por su cuenta; si ya está activo, añade solo las reglas UDP 37020 necesarias sin tocar tus políticas previas.',
+          net_4: '<strong>Desinstalación limpia:</strong> <code>sudo apt remove hikvision-sadp-gui</code> elimina el paquete, restaura kernel/UFW y quita el archivo <code>.sources</code> y la llave GPG.',
+          art_title: 'Archivos del repositorio APT y releases',
+          disclaimer: 'Proyecto comunitario independiente, sin afiliación ni respaldo de Hikvision. Hikvision, EZVIZ, Hik-Connect y SADP pertenecen a sus respectivos propietarios y se utilizan únicamente para identificar equipos compatibles.',
+          copy: 'Copiar',
+          copied: 'Copiado'
+        },
+        en: {
+          nav_features: 'Features',
+          nav_install: 'Install',
+          nav_security: 'Network & Keys',
+          hero_eyebrow: 'NATIVE LINUX · NO WINE · PYTHON + PYQT6',
+          hero_title: 'Discover Hikvision cameras on Linux <span class="accent">instantly.</span>',
+          hero_lead: 'A native Linux desktop alternative to SADP Tool built for field work and system admins. Scans layer-2 multicast and broadcast, streams devices as they respond, and updates automatically via <code>apt upgrade</code>.',
+          cta_download: 'Download .deb (v@VERSION@)',
+          cta_apt: 'Install via APT',
+          cta_repo: 'View repository',
+          spec_1: 'First device listed on screen (live streaming)',
+          spec_2: 'Launch and scan as a normal user without root',
+          spec_3: 'Automatic updates via apt upgrade',
+          spec_4: 'Bilingual UI + CSV export with serial numbers',
+          sec_feat_code: '01 // CAPABILITIES',
+          sec_feat_title: 'Built for fast field work',
+          sec_feat_sub: 'No Windows VMs, no Wine, and no blocking prompts when you just need to check an IP and move on.',
+          feat_1_t: 'Progressive discovery without duplicates',
+          feat_1_p: 'Sends SADP multicast (239.255.255.250) and broadcast probes across active interfaces. Cameras, NVRs, and intercoms appear immediately and deduplicate by MAC, even across different subnets on the same L2 segment.',
+          feat_2_t: 'Direct web open and instant close',
+          feat_2_p: 'Filter and sort rows while responses arrive. Double-click any IPv4 address to open its web UI in your default browser, and close the window immediately without confirmation popups.',
+          feat_3_t: 'CSV inventory and CLI diagnostics',
+          feat_3_p: 'Save local model labels per MAC, export CSV reports with full serial numbers, or run <code>sadp_discover.py --csv</code> directly from the terminal for automation and audits.',
+          feat_4_t: 'Explicitly acknowledged device actions',
+          feat_4_p: 'Includes IPv4/DHCP updates and Hik-Connect/Ezviz unbind via a commit-pinned Go helper. Never resends uncertain changes automatically and reports success only on explicit device acknowledgement.',
+          sec_inst_code: '02 // INSTALL & COMPATIBILITY',
+          sec_inst_title: 'Install once, keep updated with APT',
+          sec_inst_sub: 'Choose your Linux distribution. On Ubuntu and Debian derivatives the signed APT repository delivers updates automatically.',
+          badge_rec: 'APT',
+          tab_source: 'Build from source',
+          apt_desc: 'Works identically on fresh machines or to upgrade from 1.0.5. Future releases arrive automatically via <code>sudo apt update &amp;&amp; sudo apt upgrade</code>.',
+          apt_run: 'Launch without sudo:',
+          apt_remove: 'Clean removal:',
+          deb_desc: 'Download the Debian/Ubuntu amd64 package directly. Starting with v1.0.6, the .deb registers the APT repository automatically.',
+          all_releases: 'Browse all releases',
+          tar_desc: 'For Fedora, Arch, openSUSE, and other x86_64 Linux distributions. Install Python 3.9+, PyQt6 6.4+, and iproute2 first.',
+          tar_note: 'Do not mix tarball and <code>.deb</code> installations. Remove cleanly with <code>sudo bash uninstall.sh</code>.',
+          src_desc: 'Builds the pinned Go helper and packages the same reproducible Debian package locally (requires Git, dpkg-dev, and Go 1.21+).',
+          src_note: 'Produces and installs the same <code>.deb</code> package with clean network configuration.',
+          st_verified: 'Verified',
+          compat_1: 'Primary test environment (GNOME Wayland/X11, amd64, signed APT).',
+          compat_2: 'Supported via signed APT repo or .deb with Python 3.9+ and PyQt6 6.4+.',
+          compat_3: 'Generic Linux amd64 tarball with dedicated install and uninstall scripts.',
+          compat_4: 'Python discovery is portable; the Go helper requires a local build.',
+          sec_net_code: '03 // SYSTEM TRANSPARENCY',
+          sec_net_title: 'No hidden changes on your host',
+          sec_net_sub: 'Everything configured during installation is tracked and reverted cleanly upon removal.',
+          net_title: 'Network permissions and clean removal',
+          net_1: '<strong>Unprivileged runtime:</strong> starting the GUI and scanning require no root access and no passwordless <code>sudoers</code> rules.',
+          net_2: '<strong>Reversible rp_filter:</strong> sets <code>net.ipv4.conf.{all,default}.rp_filter=2</code> in <code>/etc/sysctl.d/60-hikvision-sadp.conf</code> and stores original values to restore them on removal.',
+          net_3: '<strong>Respects UFW:</strong> never enables UFW automatically; if already active, adds only UDP 37020 rules while preserving existing administrator policies.',
+          net_4: '<strong>Clean uninstall:</strong> <code>sudo apt remove hikvision-sadp-gui</code> removes the package, restores kernel/UFW state, and cleans up the <code>.sources</code> and GPG keyring files.',
+          art_title: 'APT repository & release artifacts',
+          disclaimer: 'Independent community project, not affiliated with or endorsed by Hikvision. Hikvision, EZVIZ, Hik-Connect, and SADP belong to their respective owners and identify compatible equipment.',
+          copy: 'Copy',
+          copied: 'Copied'
+        }
+      };
+
+      let currentLang = 'es';
+
+      function setLang(lang) {
+        currentLang = I18N[lang] ? lang : 'es';
+        document.documentElement.lang = currentLang;
+        document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (I18N[currentLang][key] !== undefined) {
+            el.textContent = I18N[currentLang][key];
+          }
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (I18N[currentLang][key] !== undefined) {
+            el.innerHTML = I18N[currentLang][key];
+          }
+        });
+        document.querySelectorAll('.copy-btn').forEach((btn) => {
+          if (!btn.classList.contains('copied')) {
+            btn.textContent = I18N[currentLang].copy;
+          }
+        });
+      }
+
+      document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+        btn.addEventListener('click', () => setLang(btn.dataset.lang));
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.tab-panel').forEach((panel) => {
+            panel.classList.toggle('active', panel.id === 'panel-' + target);
+          });
+        });
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const code = document.getElementById(btn.dataset.copy);
+          if (!code) return;
+          try {
+            await navigator.clipboard.writeText(code.textContent.trim());
+            btn.classList.add('copied');
+            btn.textContent = I18N[currentLang].copied;
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.textContent = I18N[currentLang].copy;
+            }, 1800);
+          } catch (_) {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        });
+      });
+
+      setLang('es');
+    })();
+  </script>
+</body>
+</html>

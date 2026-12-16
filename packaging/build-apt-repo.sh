@@ -16,7 +16,7 @@ REPO_DIR="$2"
 GPG_KEY_ID="${3:-}"
 
 [ -f "$DEB_FILE" ] || { echo "Debian package not found: $DEB_FILE" >&2; exit 1; }
-for cmd in dpkg-scanpackages apt-ftparchive gpg gzip; do
+for cmd in dpkg-deb dpkg-scanpackages apt-ftparchive gpg gzip; do
     command -v "$cmd" >/dev/null 2>&1 || { echo "Missing required command: $cmd" >&2; exit 1; }
 done
 
@@ -76,28 +76,18 @@ gpg_sign --local-user "$GPG_KEY_ID" --digest-algo SHA256 --clearsign \
     --output "$DIST_DIR/InRelease" "$DIST_DIR/Release"
 
 touch "$REPO_DIR/.nojekyll"
-cat > "$REPO_DIR/index.html" <<'EOF'
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SADP for Linux - APT Repository</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 780px; margin: 2.5rem auto; padding: 0 1rem; color: #18222d; line-height: 1.55; }
-    pre { background: #18222d; color: #f4f6f8; padding: 1rem; border-radius: 8px; overflow-x: auto; }
-    a { color: #c83b46; }
-  </style>
-</head>
-<body>
-  <h1>SADP for Linux — APT Repository</h1>
-  <p>Install and keep <code>hikvision-sadp-gui</code> updated with <code>sudo apt update &amp;&amp; sudo apt upgrade</code> on Ubuntu/Debian (amd64):</p>
-  <pre>curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.gpg | sudo tee /usr/share/keyrings/hikvision-sadp-gui.gpg >/dev/null
-curl -fsSL https://mnxx29.github.io/Hikvision-SADP-GUI-Linux/hikvision-sadp-gui.sources | sudo tee /etc/apt/sources.list.d/hikvision-sadp-gui.sources >/dev/null
-sudo apt update &amp;&amp; sudo apt install -y hikvision-sadp-gui</pre>
-  <p>Source &amp; releases: <a href="https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux">github.com/Mnxx29/Hikvision-SADP-GUI-Linux</a></p>
-</body>
-</html>
-EOF
+DEB_VERSION="$(dpkg-deb -f "$DEB_FILE" Version)"
+FORMATTED_FPR="$(printf '%s' "$GPG_KEY_ID" | sed 's/.\{4\}/& /g; s/ $//')"
 
-printf 'APT repository updated in %s\n' "$REPO_DIR"
+mkdir -p "$REPO_DIR/assets"
+install -m 644 "$ROOT_DIR/assets/hikvision-sadp-128.png" "$REPO_DIR/assets/hikvision-sadp-128.png"
+install -m 644 "$ROOT_DIR/assets/hikvision-sadp-256.png" "$REPO_DIR/assets/hikvision-sadp-256.png"
+install -m 644 "$ROOT_DIR/docs/GUI.png" "$REPO_DIR/assets/GUI.png"
+
+sed \
+    -e "s|@VERSION@|${DEB_VERSION}|g" \
+    -e "s|@GPG_FPR@|${FORMATTED_FPR}|g" \
+    "$ROOT_DIR/packaging/pages/index.html" > "$REPO_DIR/index.html"
+chmod 644 "$REPO_DIR/index.html"
+
+printf 'APT repository updated in %s (v%s)\n' "$REPO_DIR" "$DEB_VERSION"
