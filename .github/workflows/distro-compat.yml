@@ -10,7 +10,7 @@ jobs:
   build-packages:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Read pinned Go toolchain
         id: upstream
         run: |
@@ -54,7 +54,7 @@ jobs:
             expected_qt: PyQt6
     name: ".deb on ${{ matrix.name }}"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: compat-packages
@@ -84,7 +84,7 @@ jobs:
             install_deps: "pacman -Syu --noconfirm python python-pyqt6 iproute2 procps-ng tar gzip ttf-dejavu"
     name: "tarball on ${{ matrix.name }}"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: compat-packages

@@ -49,7 +49,8 @@ if [ -d "$PKG_DIR/etc" ]; then
     MD5_ROOTS+=(etc)
 fi
 (cd "$PKG_DIR" && find "${MD5_ROOTS[@]}" -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
-dpkg-deb --build --root-owner-group "$PKG_DIR" "$OUTPUT_DIR/$PKG_NAME.deb"
+# Use xz compression so the .deb installs cleanly on Debian 11 (dpkg 1.20 lacks zstd) as well as newer Debian/Ubuntu.
+dpkg-deb -Zxz --build --root-owner-group "$PKG_DIR" "$OUTPUT_DIR/$PKG_NAME.deb"
 TAR_NAME="hikvision-sadp-gui_${VERSION}_linux_amd64"
 TAR_DIR="$BUILD_DIR/$TAR_NAME"
 mkdir -p "$TAR_DIR"
