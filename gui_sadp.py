@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape
 from qt_compat import (
     CHECK_CHECKED,
     CHECK_UNCHECKED,
+    CUSTOM_CONTEXT_MENU,
     ECHO_PASSWORD,
     FRAME_HLINE,
     FRAME_NO_FRAME,
@@ -26,6 +27,7 @@ from qt_compat import (
     MSG_NO,
     MSG_YES,
     SELECT_ROWS,
+    SHORTCUT_WIDGET_CONTEXT,
     SORT_ASCENDING,
     TOOLBUTTON_INSTANT_POPUP,
     QAction,
@@ -37,6 +39,7 @@ from qt_compat import (
     QHBoxLayout,
     QHeaderView,
     QIcon,
+    QKeySequence,
     QLabel,
     QLineEdit,
     QMainWindow,
@@ -46,9 +49,11 @@ from qt_compat import (
     QPushButton,
     QScrollArea,
     QSettings,
+    QShortcut,
     QTableWidget,
     QTableWidgetItem,
     QThread,
+    QTimer,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -263,7 +268,7 @@ def configure_application(app):
 
 
 class SADPGui(QMainWindow):
-    def __init__(self):
+    def __init__(self, auto_scan: bool = False):
         super().__init__()
         configure_application(QApplication.instance())
         self.setGeometry(100, 100, 1120, 700)
@@ -468,6 +473,8 @@ class SADPGui(QMainWindow):
         header.setSortIndicatorShown(True)
         
         self.tabla.setSelectionBehavior(SELECT_ROWS)
+        self.tabla.setContextMenuPolicy(CUSTOM_CONTEXT_MENU)
+        self.tabla.customContextMenuRequested.connect(self.mostrar_menu_tabla)
         self.tabla.cellClicked.connect(self.seleccionar_fila)
         self.tabla.cellDoubleClicked.connect(self.doble_clic_celda)
         self.tabla.cellChanged.connect(self.modelo_celda_cambiada)
@@ -691,6 +698,20 @@ class SADPGui(QMainWindow):
 
         # Inicializar todos los textos en el idioma configurado (inglés por defecto)
         self.retranslate_ui()
+
+        # Atajos de teclado para flujo rápido en terreno
+        self.shortcut_scan_f5 = QShortcut(QKeySequence("F5"), self)
+        self.shortcut_scan_f5.activated.connect(self.ejecutar_escaneo)
+        self.shortcut_scan_ctrl_r = QShortcut(QKeySequence("Ctrl+R"), self)
+        self.shortcut_scan_ctrl_r.activated.connect(self.ejecutar_escaneo)
+        self.shortcut_filter = QShortcut(QKeySequence("Ctrl+F"), self)
+        self.shortcut_filter.activated.connect(self._focus_filter)
+        self.shortcut_copy_cell = QShortcut(QKeySequence("Ctrl+C"), self.tabla)
+        self.shortcut_copy_cell.setContext(SHORTCUT_WIDGET_CONTEXT)
+        self.shortcut_copy_cell.activated.connect(self.copiar_celda_actual)
+
+        if auto_scan:
+            QTimer.singleShot(0, self.ejecutar_escaneo)
 
     def t(self, key: str, **kwargs) -> str:
         """Helper para obtener texto traducido en el idioma activo"""
@@ -1125,19 +1146,113 @@ class SADPGui(QMainWindow):
         self.btn_unbind.setEnabled(True)
         self.toggle_dhcp_fields(enum_value(self.chk_dhcp.checkState()))
 
+    def _focus_filter(self):
+        """Enfoca la barra de filtro para búsqueda rápida con Ctrl+F."""
+        self.txt_filter.setFocus()
+        self.txt_filter.selectAll()
+
+    def _copiar_al_portapapeles(self, valor: str):
+        """Copia texto al portapapeles y muestra confirmación breve en la barra de estado."""
+        valor = (valor or "").strip()
+        if not valor:
+            return
+        clipboard = QApplication.clipboard()
+        if clipboard is not None:
+            clipboard.setText(valor)
+        self.status_label.setText(self.t("copied_value", value=valor))
+
+    def _datos_fila(self, row: int) -> dict:
+        """Obtiene IP, MAC, modelo y serial de una fila de la tabla."""
+        ip = self.tabla.item(row, 1).text().strip() if self.tabla.item(row, 1) else ""
+        mac = self.tabla.item(row, 2).text().strip() if self.tabla.item(row, 2) else ""
+        modelo = self.tabla.item(row, 3).text().strip() if self.tabla.item(row, 3) else ""
+        serial = ""
+        mac_norm = normalize_mac(mac)
+        for disp in self.dispositivos:
+            if mac_norm and normalize_mac(disp.get('mac', '')) == mac_norm:
+                serial = (disp.get('serial') or '').strip()
+                break
+        return {'ip': ip, 'mac': mac, 'modelo': modelo, 'serial': serial}
+
+    def _build_row_context_menu(self, row: int) -> QMenu:
+        """Construye el menú contextual de clic derecho para una fila de dispositivo."""
+        datos = self._datos_fila(row)
+        menu = QMenu(self)
+
+        act_ip = menu.addAction(self.t("ctx_copy_ip"))
+        act_ip.setEnabled(bool(datos['ip']))
+        act_ip.triggered.connect(lambda _checked=False: self._copiar_al_portapapeles(datos['ip']))
+
+        act_mac = menu.addAction(self.t("ctx_copy_mac"))
+        act_mac.setEnabled(bool(datos['mac']))
+        act_mac.triggered.connect(lambda _checked=False: self._copiar_al_portapapeles(datos['mac']))
+
+        act_serial = menu.addAction(self.t("ctx_copy_serial"))
+        act_serial.setEnabled(bool(datos['serial']))
+        act_serial.triggered.connect(lambda _checked=False: self._copiar_al_portapapeles(datos['serial']))
+
+        act_model = menu.addAction(self.t("ctx_copy_model"))
+        act_model.setEnabled(bool(datos['modelo']))
+        act_model.triggered.connect(lambda _checked=False: self._copiar_al_portapapeles(datos['modelo']))
+
+        resumen = " | ".join(v for v in (datos['ip'], datos['mac'], datos['modelo'], datos['serial']) if v)
+        act_row = menu.addAction(self.t("ctx_copy_row"))
+        act_row.setEnabled(bool(resumen))
+        act_row.triggered.connect(lambda _checked=False: self._copiar_al_portapapeles(resumen))
+
+        menu.addSeparator()
+
+        ip_valida = False
+        if datos['ip']:
+            try:
+                ipaddress.IPv4Address(datos['ip'])
+                ip_valida = True
+            except ipaddress.AddressValueError:
+                ip_valida = False
+        act_open = menu.addAction(self.t("ctx_open_browser"))
+        act_open.setEnabled(ip_valida)
+        act_open.triggered.connect(lambda _checked=False: self._abrir_ip_en_navegador(datos['ip']))
+
+        return menu
+
+    def mostrar_menu_tabla(self, pos):
+        """Muestra el menú contextual al hacer clic derecho sobre un dispositivo."""
+        index = self.tabla.indexAt(pos)
+        if not index.isValid():
+            return
+        row = index.row()
+        self.tabla.selectRow(row)
+        self.seleccionar_fila(row, index.column())
+        menu = self._build_row_context_menu(row)
+        menu.exec(self.tabla.viewport().mapToGlobal(pos))
+
+    def copiar_celda_actual(self):
+        """Copia el contenido de la celda activa (o la IP si está en la columna de selección)."""
+        row = self.tabla.currentRow()
+        if row < 0:
+            return
+        col = self.tabla.currentColumn()
+        target_col = 1 if col <= 0 else col
+        item = self.tabla.item(row, target_col)
+        if item and item.text().strip():
+            self._copiar_al_portapapeles(item.text().strip())
+
+    def _abrir_ip_en_navegador(self, ip: str):
+        """Abre una dirección IPv4 válida en el navegador predeterminado."""
+        try:
+            ipaddress.IPv4Address(ip)
+        except ipaddress.AddressValueError:
+            return
+        url = f"http://{ip}"
+        webbrowser.open(url)
+        self.status_label.setText(self.t("opening_browser", url=url))
+
     def doble_clic_celda(self, row, column):
         """Maneja el doble clic en la IP (columna 1) para abrir en el navegador"""
         if column == 1:
             item_ip = self.tabla.item(row, column)
             if item_ip:
-                ip = item_ip.text()
-                try:
-                    ipaddress.IPv4Address(ip)
-                except ipaddress.AddressValueError:
-                    return
-                url = f"http://{ip}"
-                webbrowser.open(url)
-                self.status_label.setText(self.t("opening_browser", url=url))
+                self._abrir_ip_en_navegador(item_ip.text())
 
     def filtrar_tabla(self, texto):
         """Filtra en tiempo real los dispositivos mostrados según el texto de búsqueda"""
@@ -1359,6 +1474,6 @@ class SADPGui(QMainWindow):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     configure_application(app)
-    ventana = SADPGui()
+    ventana = SADPGui(auto_scan=True)
     ventana.show()
     sys.exit(app.exec())

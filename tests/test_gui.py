@@ -192,6 +192,61 @@ class GuiTests(unittest.TestCase):
         self.assertIn('QMessageBox, QDialog { background: #F4F6F8;', css)
         self.assertIn('QMessageBox QLabel, QDialog QLabel { color: #18222D;', css)
 
+    def test_auto_scan_triggers_immediately_when_enabled(self):
+        with patch.object(SADPGui, 'ejecutar_escaneo') as scan:
+            win = SADPGui(auto_scan=True)
+            try:
+                self.app.processEvents()
+                scan.assert_called_once()
+            finally:
+                win.close()
+
+    def test_context_menu_copies_fields_and_opens_browser(self):
+        self.window.cambiar_idioma('en')
+        menu = self.window._build_row_context_menu(0)
+        actions = {action.text(): action for action in menu.actions() if not action.isSeparator()}
+        clipboard = self.app.clipboard()
+
+        actions['Copy IP'].trigger()
+        self.assertEqual(clipboard.text(), DEVICE['ip'])
+        self.assertIn(DEVICE['ip'], self.window.status_label.text())
+
+        actions['Copy MAC'].trigger()
+        self.assertEqual(clipboard.text(), DEVICE['mac'])
+
+        actions['Copy Serial'].trigger()
+        self.assertEqual(clipboard.text(), DEVICE['serial'])
+
+        actions['Copy Model'].trigger()
+        self.assertEqual(clipboard.text(), self.window.tabla.item(0, 3).text())
+
+        actions['Copy Row Summary'].trigger()
+        self.assertIn(DEVICE['ip'], clipboard.text())
+        self.assertIn(DEVICE['mac'], clipboard.text())
+        self.assertIn(DEVICE['serial'], clipboard.text())
+
+        with patch('gui_sadp.webbrowser.open', return_value=True) as browser:
+            actions['Open in Browser'].trigger()
+            browser.assert_called_once_with('http://192.168.1.64')
+
+        self.window.cambiar_idioma('es')
+        es_labels = [a.text() for a in self.window._build_row_context_menu(0).actions() if not a.isSeparator()]
+        self.assertIn('Copiar IP', es_labels)
+        self.assertIn('Copiar Serie', es_labels)
+
+    def test_copy_current_cell_and_shortcuts(self):
+        clipboard = self.app.clipboard()
+        self.window.tabla.setCurrentCell(0, 0)
+        self.window.copiar_celda_actual()
+        self.assertEqual(clipboard.text(), DEVICE['ip'])
+
+        self.window.tabla.setCurrentCell(0, 2)
+        self.window.copiar_celda_actual()
+        self.assertEqual(clipboard.text(), DEVICE['mac'])
+
+        self.assertEqual(self.window.shortcut_scan_f5.key().toString(), 'F5')
+        self.assertEqual(self.window.shortcut_filter.key().toString(), 'Ctrl+F')
+
 
 class WorkerTests(unittest.TestCase):
     def test_worker_emits_each_device_before_final_list(self):

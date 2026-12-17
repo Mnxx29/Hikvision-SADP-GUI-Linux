@@ -23,8 +23,8 @@ try:
         QVBoxLayout,
         QWidget,
     )
-    from PyQt6.QtCore import QSettings, QThread, Qt, pyqtSignal
-    from PyQt6.QtGui import QAction, QActionGroup, QIcon, QImage
+    from PyQt6.QtCore import QSettings, QThread, QTimer, Qt, pyqtSignal
+    from PyQt6.QtGui import QAction, QActionGroup, QIcon, QImage, QKeySequence, QShortcut
 
     QT_API = "PyQt6"
     ITEM_IS_EDITABLE = Qt.ItemFlag.ItemIsEditable
@@ -34,6 +34,8 @@ try:
     CHECK_CHECKED = Qt.CheckState.Checked
     CHECK_UNCHECKED = Qt.CheckState.Unchecked
     SORT_ASCENDING = Qt.SortOrder.AscendingOrder
+    CUSTOM_CONTEXT_MENU = Qt.ContextMenuPolicy.CustomContextMenu
+    SHORTCUT_WIDGET_CONTEXT = Qt.ShortcutContext.WidgetShortcut
     TOOLBUTTON_INSTANT_POPUP = QToolButton.ToolButtonPopupMode.InstantPopup
     HEADER_INTERACTIVE = QHeaderView.ResizeMode.Interactive
     HEADER_FIXED = QHeaderView.ResizeMode.Fixed
@@ -66,14 +68,15 @@ except ImportError:
         QProgressBar,
         QPushButton,
         QScrollArea,
+        QShortcut,
         QTableWidget,
         QTableWidgetItem,
         QToolButton,
         QVBoxLayout,
         QWidget,
     )
-    from PyQt5.QtCore import QSettings, QThread, Qt, pyqtSignal
-    from PyQt5.QtGui import QIcon, QImage
+    from PyQt5.QtCore import QSettings, QThread, QTimer, Qt, pyqtSignal
+    from PyQt5.QtGui import QIcon, QImage, QKeySequence
 
     QT_API = "PyQt5"
     ITEM_IS_EDITABLE = Qt.ItemIsEditable
@@ -83,6 +86,8 @@ except ImportError:
     CHECK_CHECKED = Qt.Checked
     CHECK_UNCHECKED = Qt.Unchecked
     SORT_ASCENDING = Qt.AscendingOrder
+    CUSTOM_CONTEXT_MENU = Qt.CustomContextMenu
+    SHORTCUT_WIDGET_CONTEXT = Qt.WidgetShortcut
     TOOLBUTTON_INSTANT_POPUP = QToolButton.InstantPopup
     HEADER_INTERACTIVE = QHeaderView.Interactive
     HEADER_FIXED = QHeaderView.Fixed

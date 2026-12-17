@@ -22,7 +22,7 @@ An independent Python/PyQt6 desktop application for discovering Hikvision-compat
 | Task | What the app does |
 | --- | --- |
 | Discover devices | Scans reachable local network segments with SADP multicast and broadcast, lists responses immediately, and deduplicates by MAC address. |
-| Inspect devices | Filters and sorts results; double-click an IPv4 address to open the device in the default browser. |
+| Inspect devices | Filters and sorts results; double-click an IPv4 address to open the device in the default browser, or right-click any row to copy IP, MAC, serial, or model. |
 | Keep an inventory | Saves local model labels and exports CSV reports with serial numbers. |
 | Work on Ubuntu | Installs a desktop launcher and themed icon; English and Español are available from `⋯ → Language`. |
 
@@ -54,7 +54,7 @@ Once configured, future releases are installed automatically via `sudo apt updat
 Download a `.deb` from [Releases](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases), then:
 
 ```bash
-sudo apt install ./hikvision-sadp-gui_1.0.7_amd64.deb
+sudo apt install ./hikvision-sadp-gui_1.0.8_amd64.deb
 sadp-gui
 ```
 

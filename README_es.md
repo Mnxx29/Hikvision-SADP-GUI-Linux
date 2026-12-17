@@ -22,7 +22,7 @@ Aplicación de escritorio independiente en Python/PyQt6 para descubrir dispositi
 | Tarea | Qué hace la aplicación |
 | --- | --- |
 | Descubrir equipos | Escanea los segmentos locales alcanzables con SADP multicast y broadcast, muestra las respuestas enseguida y evita duplicados por MAC. |
-| Revisar equipos | Filtra y ordena la lista; un doble clic en una dirección IPv4 abre el equipo en el navegador predeterminado. |
+| Revisar equipos | Filtra y ordena la lista; doble clic en una IPv4 abre el equipo en el navegador, y clic derecho copia IP, MAC, serie o modelo al portapapeles. |
 | Mantener inventario | Guarda etiquetas de modelo locales y exporta reportes CSV con números de serie. |
 | Trabajar en Ubuntu | Instala un lanzador e icono de escritorio; English y Español se eligen en `⋯ → Idioma`. |
 
@@ -54,7 +54,7 @@ Una vez configurado, las futuras versiones se instalan automáticamente con `sud
 Descarga el `.deb` desde [Releases](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases):
 
 ```bash
-sudo apt install ./hikvision-sadp-gui_1.0.7_amd64.deb
+sudo apt install ./hikvision-sadp-gui_1.0.8_amd64.deb
 sadp-gui
 ```
 

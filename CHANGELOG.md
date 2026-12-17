@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.8 — 2026-12-17
+
+- Start scanning automatically as soon as `sadp-gui` launches.
+- Add a bilingual right-click context menu on device rows to copy IP, MAC, full Serial, Model, or Row Summary, and open the device in the default browser.
+- Add keyboard shortcuts: `F5` / `Ctrl+R` (scan), `Ctrl+F` (focus filter), and `Ctrl+C` (copy selected table cell).
+- Ensure `/etc/sysctl.d` exists before writing `60-hikvision-sadp.conf` in `network_setup.py`.
+
 ## 1.0.7 — 2026-12-16
 
 - Support Ubuntu 22.04 LTS via a PyQt6/PyQt5 compatibility layer (`qt_compat.py`) and Debian dependency `python3-pyqt6 (>= 6.2) | python3-pyqt5 (>= 5.15)` (Ubuntu 22.04 ships `python3-pyqt5`, not `python3-pyqt6`).

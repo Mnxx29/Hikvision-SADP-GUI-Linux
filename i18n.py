@@ -118,6 +118,15 @@ TRANSLATIONS = {
         "command_password_error": "The device rejected the administrator password.",
         "command_confirmed": "The device acknowledged the network change.",
         "unbind_success_msg": "The device acknowledged the Hik-Connect/Ezviz unbind command.",
+
+        # Table context menu & clipboard
+        "ctx_copy_ip": "Copy IP",
+        "ctx_copy_mac": "Copy MAC",
+        "ctx_copy_serial": "Copy Serial",
+        "ctx_copy_model": "Copy Model",
+        "ctx_copy_row": "Copy Row Summary",
+        "ctx_open_browser": "Open in Browser",
+        "copied_value": "Copied to clipboard: {value}",
         
         # Forgot Password
         "forgot_password_title": "Restore Password (Forgot Password)",
@@ -244,6 +253,15 @@ TRANSLATIONS = {
         "command_password_error": "El dispositivo rechazó la contraseña de administrador.",
         "command_confirmed": "El dispositivo confirmó el cambio de red.",
         "unbind_success_msg": "El dispositivo confirmó la orden de desvinculación de Hik-Connect/Ezviz.",
+
+        # Menú contextual de tabla y portapapeles
+        "ctx_copy_ip": "Copiar IP",
+        "ctx_copy_mac": "Copiar MAC",
+        "ctx_copy_serial": "Copiar Serie",
+        "ctx_copy_model": "Copiar Modelo",
+        "ctx_copy_row": "Copiar Resumen de Fila",
+        "ctx_open_browser": "Abrir en Navegador",
+        "copied_value": "Copiado al portapapeles: {value}",
         
         # Forgot Password
         "forgot_password_title": "Restaurar Contraseña (Forgot Password)",
