@@ -4,36 +4,36 @@ Hash: SHA256
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Wed, 16 Dec 2026 20:04:15 +0000
+Date: Thu, 17 Dec 2026 13:24:29 +0000
 Description: APT repository for SADP for Linux (hikvision-sadp-gui)
 Label: Hikvision SADP GUI Linux
 Origin: Hikvision SADP GUI Linux
 Suite: stable
 MD5Sum:
- 0922ede62bb7d583f9041727e57bc722             1593 main/binary-amd64/Packages
- 097891505ca9b4e4a0bde8d4ea0450b8              683 main/binary-amd64/Packages.gz
+ b6c5cd692d524364e576159d8f499771             2409 main/binary-amd64/Packages
+ 8938c19c1065fad5f90d4001b0d3ca98              794 main/binary-amd64/Packages.gz
 SHA1:
- 160de396677c01ecec332e2a91c34563d48e17ae             1593 main/binary-amd64/Packages
- 82e784e7f894cc071a2125840cdcb6a076b37584              683 main/binary-amd64/Packages.gz
+ 52c4b15e3e9c86ed22ca50a93817a9434957ad5a             2409 main/binary-amd64/Packages
+ 1168154ce329d87c78ab82c006e2c03516b6cd68              794 main/binary-amd64/Packages.gz
 SHA256:
- 9f2a8589ef3a939c424538a3b9dc3a3b981bfc99fd6d1761d49a9ec213e3a537             1593 main/binary-amd64/Packages
- cec02563d4925ffcdc9e5180f5be434784e565dd2e4cab341b4769ab931f7839              683 main/binary-amd64/Packages.gz
+ f6296dbf8f251a19098fee56cea6b7c6f32e6f51065595429b4324ec100af5f2             2409 main/binary-amd64/Packages
+ 0a35d3ff34580f3e0f233927e709035f47d803367a82628dafc38677fa34438e              794 main/binary-amd64/Packages.gz
 SHA512:
- feb558d30aa935d1f7f743e8da53ff3de838a93f50e867b3cbf36c79992d620d2b00bb48300c124d82e665012094f123e8ed7b442b666a82df06935a890a7143             1593 main/binary-amd64/Packages
- 9cc6f76fbc522820fe4e24d5eb600b0ce715d8d28225f67b3c0be8da3efc703d806f183cc7e33da751dc82113565139aee2c768a69ed8b7c912fae174b03b344              683 main/binary-amd64/Packages.gz
+ e330a1cbd9ee68de30434bc942c0b8f52a00cd8a852a77ac6f1bbde23467e1cc63e2897b2f04ae865e446e25ea28aa3b66d2d169b841313749c14b108f15fe06             2409 main/binary-amd64/Packages
+ feb2b27f490c25a374968b9ab991cf4c999c53902c1d0ea2f1437abafa571d5dcf41138341b188f69b6ea5f3248d15667c4efe93d6ef06e5c2b4aae2fff3c75f              794 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCAAdFiEEAf5ha7Xz9Y2ZOozuypxKK822daUFAmsi7r8ACgkQypxKK822
-daUFLw//VJ13jL8bjJWYgCZsa6SJrjMs50lzp6Ii0y56UaWlpfzKwnEkQZrJJzvt
-TVyNyco3o6KoR0U68yK/TzgL8nm1bNyZXF1kjdomNcRvo7qHF9/bqKHCn8v2lWAF
-7+LkUSCksNfsDAmAGSNV4FQO9kCzOaVTjI41tUsWs8579AQsDMN/DMhkww5NpV5+
-lnrlysZQN2aIrPRemO+Yu6esIMy2onNIsiZIbDS+ugU6Ls7/9xlCMIcDDsBt6V5+
-Mp0TB8fMVZLkbv9FlFn7KSmpI4F6KRhcBbqWh21gyurOUbKW/P4+PBv/TPjetIkp
-VE85uD8Oj0Pfel/o1v+85WCl1bonhuPLchjvkuYDs7WlM7iDd9fU7YfvX6tYCTw/
-C8DVR4sqOMhrtBuSYVlKDWu1G8Ox+w1CTmuM2Y2TF3wD7ZDl+zsqsGuHLRiDZqo+
-MooJNYmIocL6pVFL4AnsHMCW6CL1YqeXMXHn1QTPIFeQ3pE3NMKGguX5O1B6UWE0
-e3r11MbJbzNpDcIwVNtUNkPuatMIWk4mVb1GVa5vgXoYZa+OQ09Ehs5gxbPLNoFC
-pKNdpEthC4zHg81SNqniW/sn3pCVuM8phuwBTkdXVxgtUSloNQUbysowKvVb+Ias
-3JgNuf60PgGsHf6+9rQLW97JoP3r+mmiC1mlVlDu/RzduL1dm0M=
-=K0k8
+iQIzBAEBCAAdFiEEAf5ha7Xz9Y2ZOozuypxKK822daUFAmsj4o0ACgkQypxKK822
+daX9uhAAmdauTQL/oOXLEqc7MYOCOASA8BAMoJTB5AwqQoNrSkTLomqQzitN79LQ
+5nvC0whDbkwMuXRIDmaesbgg98NUYrrPQCqZjsfC5hiIvLlp7c4p46feGW4Cd6Cu
+zvLUAexktXs7Cowx73y5hjelCh2HTPTZQ4nhM6GBZKCeF9Sbiaof0i5ri70JqDoA
+uiT7MtAijkbT+Qv+tkwJ1afr8VYwGZdAyC4R482kkR3vuR7FmcSx/PZz/KFFwQ0B
+qcpbaLs4pnEinFbZd4Ji+igI2KDlAmEn7+ksDUwFCAUhRCoqq8H0Q+0aMV7kFK/x
+5WEs1UPUJPkzFQ3V6SskX1GLAazLVtr6nh5fGp+505eTbXAQ3vu4Sith8elz/0l6
+FQ7xNEpPCXHAVKKWgdpDqc9xriowXVcOYoK5R/CW1AsvnSpgTyHf2otDgLeWGw2K
+2c8BHWZxw64X+T6mTKBD+YNWQjZYXFZuYa/uBGdra52kkQLe7dQmSqLK9VvGUuMl
+nEHGsXvghUR/eEe2s2kxpkFpxEr05hsb1XBhxHhYO5BmwTSAVxaRn2mGQQ5SOTrf
+GyxtvYNr9d1SWEZvRQhUs9Sp7pS42sXkd8OrdI3NzY8DDxUS58Br891ZrriDGZRa
++FrScCecVVUG02UvW+xE/d53Wsrd+JA9Qje/zvu5XDL2k0ugu3k=
+=KG8Y
 -----END PGP SIGNATURE-----
