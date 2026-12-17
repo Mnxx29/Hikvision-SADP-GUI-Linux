@@ -8,6 +8,15 @@ set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
 export QT_QPA_PLATFORM=offscreen
 
+# Debian 11 (Bullseye) reached EOL in Aug 2026; its security pool lives on archive.debian.org.
+if grep -q '^VERSION_CODENAME=bullseye$' /etc/os-release; then
+    cat > /etc/apt/sources.list <<'EOF'
+deb http://archive.debian.org/debian bullseye main
+deb http://archive.debian.org/debian-security bullseye-security main
+EOF
+    printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive
+fi
+
 apt-get update
 apt-get install -y --no-install-recommends fonts-dejavu-core
 apt-get install -y "/workspace/dist/hikvision-sadp-gui_${VERSION}_amd64.deb"
