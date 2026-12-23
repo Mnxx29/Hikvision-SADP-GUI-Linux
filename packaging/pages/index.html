@@ -873,8 +873,8 @@
 
           <div class="meta-strip">
             <span>Ubuntu 22.04 / 24.04 LTS</span>
-            <span>Linux amd64</span>
-            <span>UDP 37020</span>
+            <span>Debian 11–13</span>
+            <span>RTSP Live Preview</span>
             <span>MIT License</span>
           </div>
         </div>
@@ -940,12 +940,23 @@
           <article class="feat-card">
             <div class="feat-top">
               <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              </div>
+              <span class="feat-tag">RTSP · FFMPEG</span>
+            </div>
+            <h3 data-i18n="feat_5_t">Vista previa RTSP estilo VLC con capturas</h3>
+            <p data-i18n="feat_5_p">Abre el video en vivo de cualquier cámara en una ventana limpia. Alterna en un clic entre Sub Stream y Main Stream, guarda capturas JPG/PNG y cambia de cámara desde el desplegable integrado.</p>
+          </article>
+
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </div>
               <span class="feat-tag">FAST WORKFLOW</span>
             </div>
-            <h3 data-i18n="feat_2_t">Acceso directo y cierre instantáneo</h3>
-            <p data-i18n="feat_2_p">Filtra y ordena mientras llegan resultados. Haz doble clic en cualquier IPv4 para abrir su interfaz web directo en tu navegador, y cierra el programa con la X al instante sin diálogos que te frenen.</p>
+            <h3 data-i18n="feat_2_t">Auto-escaneo, menú contextual y atajos</h3>
+            <p data-i18n="feat_2_p">Escanea al abrir, filtra en vivo con Ctrl+F, haz doble clic en una IP para abrirla en el navegador o clic derecho para copiar IP, MAC, serie o abrir la vista previa RTSP al instante.</p>
           </article>
 
           <article class="feat-card">
@@ -968,6 +979,17 @@
             </div>
             <h3 data-i18n="feat_4_t">Operaciones con confirmación explícita</h3>
             <p data-i18n="feat_4_p">Incluye modificación de red IPv4/DHCP y desvinculación Hik-Connect/Ezviz mediante un auxiliar Go fijado por commit. Nunca reenvía órdenes a ciegas y solo marca éxito con confirmación SADP real del equipo.</p>
+          </article>
+
+          <article class="feat-card">
+            <div class="feat-top">
+              <div class="feat-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span class="feat-tag">7 DISTROS CI</span>
+            </div>
+            <h3 data-i18n="feat_6_t">Compatible con PyQt6 y PyQt5 en 7 distros</h3>
+            <p data-i18n="feat_6_p">Verificado automáticamente en Ubuntu 22.04/24.04, Debian 11/12/13, Fedora y Arch Linux con empaquetado reproducible y cierre instantáneo sin diálogos molestos.</p>
           </article>
         </div>
       </div>
@@ -1039,8 +1061,8 @@ sadp-gui</pre>
               <p class="panel-desc" data-i18n="tar_desc">Para Fedora, Arch, openSUSE u otras distribuciones Linux x86_64. Instala primero Python 3.9+, PyQt6 6.2+ (o PyQt5 5.15+) e iproute2.</p>
               <button type="button" class="copy-btn" data-copy="cmd-tar">Copiar</button>
             </div>
-            <pre class="cmd" id="cmd-tar"># Fedora:   sudo dnf install python3 python3-pyqt6 iproute
-# Arch:     sudo pacman -S python python-pyqt6 iproute2
+            <pre class="cmd" id="cmd-tar"># Fedora:   sudo dnf install python3 python3-pyqt6 iproute ffmpeg
+# Arch:     sudo pacman -S python python-pyqt6 iproute2 ffmpeg
 
 wget https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases/download/v@VERSION@/hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz
 tar -xzf hikvision-sadp-gui_@VERSION@_linux_amd64.tar.gz
@@ -1077,8 +1099,8 @@ bash setup-produccion.sh</pre>
           </div>
           <div class="compat-card">
             <div class="compat-top">
-              <span class="compat-name">Debian 12 / Mint / Pop!</span>
-              <span class="pill red">APT / .deb</span>
+              <span class="compat-name">Debian 11–13 / Mint / Pop!</span>
+              <span class="pill ok" data-i18n="st_verified">Verificado</span>
             </div>
             <p data-i18n="compat_2">Compatible vía repositorio APT o .deb con Python 3.9+ y PyQt6/PyQt5.</p>
           </div>
@@ -1180,7 +1202,7 @@ bash setup-produccion.sh</pre>
           nav_security: 'Red y firmas',
           hero_eyebrow: 'LINUX NATIVO · SIN WINE · PYTHON + PYQT6',
           hero_title: 'Descubre cámaras Hikvision en Linux <span class="accent">al instante.</span>',
-          hero_lead: 'Alternativa nativa de escritorio a SADP Tool para equipos de terreno y administradores Linux. Escanea multicast y broadcast en capa 2, lista los equipos apenas responden y se actualiza solo con <code>apt upgrade</code>.',
+          hero_lead: 'Alternativa nativa de escritorio a SADP Tool para equipos de terreno y administradores Linux. Escanea multicast y broadcast en capa 2, abre vista previa RTSP en vivo con capturas y se actualiza solo con <code>apt upgrade</code>.',
           cta_download: 'Descargar .deb (v@VERSION@)',
           cta_apt: 'Instalar vía APT',
           cta_repo: 'Ver repositorio',
@@ -1193,12 +1215,16 @@ bash setup-produccion.sh</pre>
           sec_feat_sub: 'Sin máquinas virtuales de Windows, sin Wine y sin bloqueos innecesarios cuando solo necesitas entrar, ver una IP y salir.',
           feat_1_t: 'Descubrimiento progresivo sin duplicados',
           feat_1_p: 'Envía sondas SADP multicast (239.255.255.250) y broadcast en todas las interfaces activas. Cada cámara, NVR o citófono aparece al instante y se deduplica por dirección MAC, incluso si tiene IP de otra subred en el mismo segmento.',
-          feat_2_t: 'Acceso directo y cierre instantáneo',
-          feat_2_p: 'Filtra y ordena mientras llegan resultados. Haz doble clic en cualquier IPv4 para abrir su interfaz web directo en tu navegador, y cierra el programa con la X al instante sin diálogos que te frenen.',
+          feat_2_t: 'Auto-escaneo, menú contextual y atajos',
+          feat_2_p: 'Escanea al abrir, filtra en vivo con Ctrl+F, haz doble clic en una IP para abrirla en el navegador o clic derecho para copiar IP, MAC, serie o abrir la vista previa RTSP al instante.',
           feat_3_t: 'Inventario CSV y diagnóstico por consola',
           feat_3_p: 'Guarda etiquetas locales de modelo por MAC, exporta reportes CSV con número de serie completo o ejecuta <code>sadp_discover.py --csv</code> directamente desde terminal para scripts y auditorías.',
           feat_4_t: 'Operaciones con confirmación explícita',
           feat_4_p: 'Incluye modificación de red IPv4/DHCP y desvinculación Hik-Connect/Ezviz mediante un auxiliar Go fijado por commit. Nunca reenvía órdenes a ciegas y solo marca éxito con confirmación SADP real del equipo.',
+          feat_5_t: 'Vista previa RTSP estilo VLC con capturas',
+          feat_5_p: 'Abre el video en vivo de cualquier cámara en una ventana limpia. Alterna en un clic entre Sub Stream y Main Stream, guarda capturas JPG/PNG y cambia de cámara desde el desplegable integrado.',
+          feat_6_t: 'Compatible con PyQt6 y PyQt5 en 7 distros',
+          feat_6_p: 'Verificado automáticamente en Ubuntu 22.04/24.04, Debian 11/12/13, Fedora y Arch Linux con empaquetado reproducible y cierre instantáneo sin diálogos molestos.',
           sec_inst_code: '02 // INSTALACIÓN Y COMPATIBILIDAD',
           sec_inst_title: 'Instala una vez, actualiza con APT',
           sec_inst_sub: 'Elige tu distribución Linux. En Ubuntu y derivados el repositorio APT firmado mantiene la aplicación al día automáticamente.',
@@ -1237,7 +1263,7 @@ bash setup-produccion.sh</pre>
           nav_security: 'Network & Keys',
           hero_eyebrow: 'NATIVE LINUX · NO WINE · PYTHON + PYQT6',
           hero_title: 'Discover Hikvision cameras on Linux <span class="accent">instantly.</span>',
-          hero_lead: 'A native Linux desktop alternative to SADP Tool built for field work and system admins. Scans layer-2 multicast and broadcast, streams devices as they respond, and updates automatically via <code>apt upgrade</code>.',
+          hero_lead: 'A native Linux desktop alternative to SADP Tool built for field work and system admins. Scans layer-2 multicast and broadcast, opens live RTSP camera previews with snapshots, and updates automatically via <code>apt upgrade</code>.',
           cta_download: 'Download .deb (v@VERSION@)',
           cta_apt: 'Install via APT',
           cta_repo: 'View repository',
@@ -1250,12 +1276,16 @@ bash setup-produccion.sh</pre>
           sec_feat_sub: 'No Windows VMs, no Wine, and no blocking prompts when you just need to check an IP and move on.',
           feat_1_t: 'Progressive discovery without duplicates',
           feat_1_p: 'Sends SADP multicast (239.255.255.250) and broadcast probes across active interfaces. Cameras, NVRs, and intercoms appear immediately and deduplicate by MAC, even across different subnets on the same L2 segment.',
-          feat_2_t: 'Direct web open and instant close',
-          feat_2_p: 'Filter and sort rows while responses arrive. Double-click any IPv4 address to open its web UI in your default browser, and close the window immediately without confirmation popups.',
+          feat_2_t: 'Auto-scan, context menu, and shortcuts',
+          feat_2_p: 'Scans immediately on launch, filters live with Ctrl+F, double-clicks any IPv4 to open its web UI, or right-clicks to copy IP, MAC, serial, or open the RTSP preview in one click.',
           feat_3_t: 'CSV inventory and CLI diagnostics',
           feat_3_p: 'Save local model labels per MAC, export CSV reports with full serial numbers, or run <code>sadp_discover.py --csv</code> directly from the terminal for automation and audits.',
           feat_4_t: 'Explicitly acknowledged device actions',
           feat_4_p: 'Includes IPv4/DHCP updates and Hik-Connect/Ezviz unbind via a commit-pinned Go helper. Never resends uncertain changes automatically and reports success only on explicit device acknowledgement.',
+          feat_5_t: 'VLC-style RTSP live preview & snapshots',
+          feat_5_p: 'Open live video from any discovered camera in a clean dark window. Switch between Sub Stream and Main Stream in one click, save JPG/PNG snapshots, and jump between cameras from the dropdown.',
+          feat_6_t: 'PyQt6 & PyQt5 tested across 7 distros',
+          feat_6_p: 'Automatically verified on Ubuntu 22.04/24.04, Debian 11/12/13, Fedora, and Arch Linux with reproducible packaging and instant window close without nagging prompts.',
           sec_inst_code: '02 // INSTALL & COMPATIBILITY',
           sec_inst_title: 'Install once, keep updated with APT',
           sec_inst_sub: 'Choose your Linux distribution. On Ubuntu and Debian derivatives the signed APT repository delivers updates automatically.',

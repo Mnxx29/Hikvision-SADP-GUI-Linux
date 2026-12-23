@@ -130,7 +130,7 @@ class GuiTests(unittest.TestCase):
         for lang in ('en', 'es'):
             self.window.cambiar_idioma(lang)
             self.app.processEvents()
-            for button in (self.window.btn_scan, self.window.btn_export,
+            for button in (self.window.btn_scan, self.window.btn_preview, self.window.btn_export,
                            self.window.btn_unbind, self.window.btn_toggle_panel):
                 self.assertGreaterEqual(button.width(), button.sizeHint().width(), button.text())
         self.assertFalse(self.window.tabla.wordWrap())
@@ -225,6 +225,8 @@ class GuiTests(unittest.TestCase):
         self.assertIn(DEVICE['mac'], clipboard.text())
         self.assertIn(DEVICE['serial'], clipboard.text())
 
+        self.assertIn('Live Preview (RTSP)', actions)
+
         with patch('gui_sadp.webbrowser.open', return_value=True) as browser:
             actions['Open in Browser'].trigger()
             browser.assert_called_once_with('http://192.168.1.64')
@@ -233,6 +235,7 @@ class GuiTests(unittest.TestCase):
         es_labels = [a.text() for a in self.window._build_row_context_menu(0).actions() if not a.isSeparator()]
         self.assertIn('Copiar IP', es_labels)
         self.assertIn('Copiar Serie', es_labels)
+        self.assertIn('Vista previa (RTSP)', es_labels)
 
     def test_copy_current_cell_and_shortcuts(self):
         clipboard = self.app.clipboard()

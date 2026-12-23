@@ -63,6 +63,7 @@ from qt_compat import (
 )
 
 from i18n import t, translate_device_type, traducir_tipo_dispositivo
+from rtsp_preview import RtspPreviewDialog
 from sadp_operations import (CSV_FIELDS, normalize_mac, parse_update_response,
                              parse_command_response, validate_network_settings)
 
@@ -275,6 +276,7 @@ class SADPGui(QMainWindow):
         self.setMinimumSize(960, 600)
         self.scan_thread = None
         self._operation_busy = False
+        self._preview_dialogs = []
         self.settings = QSettings("sadp", "sadp-gui-v2")
 
         self.setWindowIcon(QApplication.windowIcon())
@@ -415,13 +417,20 @@ class SADPGui(QMainWindow):
         self.top_layout.addWidget(self.btn_scan)
 
         self.txt_filter = QLineEdit()
-        self.txt_filter.setMinimumWidth(140)
+        self.txt_filter.setMinimumWidth(90)
         self.txt_filter.setMaximumWidth(320)
         self.txt_filter.setMinimumHeight(22)
         self.txt_filter.setClearButtonEnabled(True)
         self.txt_filter.textChanged.connect(self.filtrar_tabla)
         self.top_layout.addWidget(self.txt_filter, 1)
         self.top_layout.addStretch()
+
+        self.btn_preview = QPushButton()
+        self.btn_preview.setProperty("class", "btn-outline")
+        self.btn_preview.setMinimumHeight(36)
+        self.btn_preview.setEnabled(False)
+        self.btn_preview.clicked.connect(lambda _checked=False: self.abrir_vista_previa())
+        self.top_layout.addWidget(self.btn_preview)
 
         self.btn_export = QPushButton()
         self.btn_export.setProperty("class", "btn-outline")
@@ -723,6 +732,9 @@ class SADPGui(QMainWindow):
             self.current_lang = new_lang
             self.settings.setValue("appLanguage", new_lang)
             self.retranslate_ui()
+            for dialog in list(self._preview_dialogs):
+                dialog.current_lang = new_lang
+                dialog.retranslate_ui()
 
     def retranslate_ui(self):
         """Aplica las traducciones dinámicamente a todos los componentes de la interfaz"""
@@ -733,6 +745,8 @@ class SADPGui(QMainWindow):
         self.language_menu.setTitle(self.t("language"))
         self.language_actions[self.current_lang].setChecked(True)
         self.lbl_count.setText(f"{self.t('total_devices')} <b style='color:#C83B46; font-size:16px;'>{len(self.dispositivos)}</b>")
+        self.btn_preview.setText(self.t("preview"))
+        self.btn_preview.setToolTip(self.t("preview_tooltip"))
         self.btn_unbind.setText(self.t("unbind"))
         self.btn_export.setText(self.t("export"))
         self.btn_scan.setText(self.t("refresh"))
@@ -804,7 +818,7 @@ class SADPGui(QMainWindow):
         self.txt_password.setPlaceholderText(self.t("enter_password"))
         self.btn_modify.setText(self.t("modify"))
         self.lbl_forgot.setText(f'<a href="#forgot" style="color: #C83B46; text-decoration: none; font-weight: 500;">{self.t("forgot_password")}</a>')
-        for button in (self.btn_scan, self.btn_export, self.btn_unbind, self.btn_toggle_panel):
+        for button in (self.btn_scan, self.btn_preview, self.btn_export, self.btn_unbind, self.btn_toggle_panel):
             button.setMinimumWidth(button.sizeHint().width())
         self.top_layout.invalidate()
         self.top_layout.activate()
@@ -839,6 +853,7 @@ class SADPGui(QMainWindow):
         self.selected_device_mac = ''
         self.selected_device_ip = ''
         self.btn_scan.setEnabled(False)
+        self.btn_preview.setEnabled(False)
         self.btn_export.setEnabled(False)
         self.btn_unbind.setEnabled(False)
         self.progress_bar.setVisible(True)
@@ -962,6 +977,10 @@ class SADPGui(QMainWindow):
         self.tabla.setSortingEnabled(True)
         self.filtrar_tabla(self.txt_filter.text())
         self.status_label.setText(self.t("found_devices", count=len(self.dispositivos)))
+        if self._preview_dialogs:
+            preview_devices = self._obtener_dispositivos_preview()
+            for dialog in list(self._preview_dialogs):
+                dialog.set_devices(preview_devices)
 
     def save_header_state(self, *args):
         try:
@@ -1006,6 +1025,12 @@ class SADPGui(QMainWindow):
     def closeEvent(self, event):
         # Cerrar de inmediato sin preguntar confirmación aunque haya un escaneo activo
         self.hide()
+        for dialog in list(self._preview_dialogs):
+            try:
+                dialog.close()
+            except Exception:
+                pass
+        self._preview_dialogs.clear()
         try:
             self.save_header_state()
         except Exception:
@@ -1144,6 +1169,7 @@ class SADPGui(QMainWindow):
         self.txt_password.setEnabled(True)
         self.btn_modify.setEnabled(True)
         self.btn_unbind.setEnabled(True)
+        self.btn_preview.setEnabled(self._es_ipv4_valida(ip))
         self.toggle_dhcp_fields(enum_value(self.chk_dhcp.checkState()))
 
     def _focus_filter(self):
@@ -1202,13 +1228,13 @@ class SADPGui(QMainWindow):
 
         menu.addSeparator()
 
-        ip_valida = False
-        if datos['ip']:
-            try:
-                ipaddress.IPv4Address(datos['ip'])
-                ip_valida = True
-            except ipaddress.AddressValueError:
-                ip_valida = False
+        ip_valida = self._es_ipv4_valida(datos['ip'])
+        act_preview = menu.addAction(self.t("ctx_rtsp_preview"))
+        act_preview.setEnabled(ip_valida)
+        act_preview.triggered.connect(
+            lambda _checked=False: self.abrir_vista_previa(datos['ip'], datos['modelo'])
+        )
+
         act_open = menu.addAction(self.t("ctx_open_browser"))
         act_open.setEnabled(ip_valida)
         act_open.triggered.connect(lambda _checked=False: self._abrir_ip_en_navegador(datos['ip']))
@@ -1236,6 +1262,61 @@ class SADPGui(QMainWindow):
         item = self.tabla.item(row, target_col)
         if item and item.text().strip():
             self._copiar_al_portapapeles(item.text().strip())
+
+    def _es_ipv4_valida(self, ip: str) -> bool:
+        if not ip:
+            return False
+        try:
+            ipaddress.IPv4Address(ip.strip())
+            return True
+        except ipaddress.AddressValueError:
+            return False
+
+    def _obtener_dispositivos_preview(self) -> list:
+        """Devuelve la lista actual de dispositivos visibles/descubiertos para el selector de vista previa."""
+        items = []
+        for row in range(self.tabla.rowCount()):
+            ip_item = self.tabla.item(row, 1)
+            model_item = self.tabla.item(row, 3)
+            ip_val = ip_item.text().strip() if ip_item else ""
+            if self._es_ipv4_valida(ip_val):
+                items.append({
+                    "ip": ip_val,
+                    "model": model_item.text().strip() if model_item else "",
+                })
+        return items
+
+    def abrir_vista_previa(self, ip: str = "", model: str = ""):
+        """Abre una ventana simple de vista previa RTSP con cambio entre Sub y Main stream."""
+        target_ip = (ip or getattr(self, 'selected_device_ip', '')).strip()
+        if not target_ip:
+            QMessageBox.warning(self, self.t("select_device_title"), self.t("select_device_msg"))
+            return
+        if not self._es_ipv4_valida(target_ip):
+            QMessageBox.warning(self, self.t("invalid_ip_title"), self.t("invalid_ip_msg"))
+            return
+
+        target_model = (model or self.txt_model.text()).strip()
+        initial_password = (
+            self.txt_password.text()
+            if target_ip == getattr(self, 'selected_device_ip', '').strip()
+            else ""
+        )
+
+        dialog = RtspPreviewDialog(
+            ip=target_ip,
+            model=target_model,
+            initial_password=initial_password,
+            lang=self.current_lang,
+            devices=self._obtener_dispositivos_preview(),
+            parent=self,
+        )
+        self._preview_dialogs.append(dialog)
+        dialog.finished.connect(
+            lambda _code, d=dialog: self._preview_dialogs.remove(d) if d in self._preview_dialogs else None
+        )
+        dialog.show()
+        return dialog
 
     def _abrir_ip_en_navegador(self, ip: str):
         """Abre una dirección IPv4 válida en el navegador predeterminado."""
@@ -1413,6 +1494,9 @@ class SADPGui(QMainWindow):
         self.panel_modificar.setEnabled(not busy)
         self.tabla.setEnabled(not busy)
         self.btn_scan.setEnabled(not busy)
+        self.btn_preview.setEnabled(
+            (not busy) and self._es_ipv4_valida(getattr(self, 'selected_device_ip', ''))
+        )
         self.btn_modify.setEnabled(not busy)
         self.btn_unbind.setEnabled(not busy)
 

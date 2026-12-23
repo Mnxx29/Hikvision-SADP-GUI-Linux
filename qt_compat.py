@@ -5,28 +5,39 @@ try:
         QAbstractItemView,
         QApplication,
         QCheckBox,
+        QComboBox,
+        QDialog,
         QFileDialog,
         QFrame,
         QHBoxLayout,
         QHeaderView,
         QLabel,
         QLineEdit,
+        QListView,
         QMainWindow,
         QMenu,
         QMessageBox,
         QProgressBar,
         QPushButton,
         QScrollArea,
+        QSizePolicy,
         QTableWidget,
         QTableWidgetItem,
         QToolButton,
         QVBoxLayout,
         QWidget,
     )
-    from PyQt6.QtCore import QSettings, QThread, QTimer, Qt, pyqtSignal
-    from PyQt6.QtGui import QAction, QActionGroup, QIcon, QImage, QKeySequence, QShortcut
+    from PyQt6.QtCore import QRect, QSettings, QThread, QTimer, Qt, pyqtSignal
+    from PyQt6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequence, QPainter, QPixmap, QShortcut
 
     QT_API = "PyQt6"
+    ALIGN_CENTER = Qt.AlignmentFlag.AlignCenter
+    KEEP_ASPECT_RATIO = Qt.AspectRatioMode.KeepAspectRatio
+    SMOOTH_TRANSFORMATION = Qt.TransformationMode.SmoothTransformation
+    SIZE_EXPANDING = QSizePolicy.Policy.Expanding
+    SIZE_IGNORED = QSizePolicy.Policy.Ignored
+    SCROLLBAR_AS_NEEDED = Qt.ScrollBarPolicy.ScrollBarAsNeeded
+    MOUSE_LEFT_BUTTON = Qt.MouseButton.LeftButton
     ITEM_IS_EDITABLE = Qt.ItemFlag.ItemIsEditable
     ITEM_IS_USER_CHECKABLE = Qt.ItemFlag.ItemIsUserCheckable
     ITEM_IS_ENABLED = Qt.ItemFlag.ItemIsEnabled
@@ -56,12 +67,15 @@ except ImportError:
         QActionGroup,
         QApplication,
         QCheckBox,
+        QComboBox,
+        QDialog,
         QFileDialog,
         QFrame,
         QHBoxLayout,
         QHeaderView,
         QLabel,
         QLineEdit,
+        QListView,
         QMainWindow,
         QMenu,
         QMessageBox,
@@ -69,16 +83,24 @@ except ImportError:
         QPushButton,
         QScrollArea,
         QShortcut,
+        QSizePolicy,
         QTableWidget,
         QTableWidgetItem,
         QToolButton,
         QVBoxLayout,
         QWidget,
     )
-    from PyQt5.QtCore import QSettings, QThread, QTimer, Qt, pyqtSignal
-    from PyQt5.QtGui import QIcon, QImage, QKeySequence
+    from PyQt5.QtCore import QRect, QSettings, QThread, QTimer, Qt, pyqtSignal
+    from PyQt5.QtGui import QColor, QIcon, QImage, QKeySequence, QPainter, QPixmap
 
     QT_API = "PyQt5"
+    ALIGN_CENTER = Qt.AlignCenter
+    KEEP_ASPECT_RATIO = Qt.KeepAspectRatio
+    SMOOTH_TRANSFORMATION = Qt.SmoothTransformation
+    SIZE_EXPANDING = QSizePolicy.Expanding
+    SIZE_IGNORED = QSizePolicy.Ignored
+    SCROLLBAR_AS_NEEDED = Qt.ScrollBarAsNeeded
+    MOUSE_LEFT_BUTTON = Qt.LeftButton
     ITEM_IS_EDITABLE = Qt.ItemIsEditable
     ITEM_IS_USER_CHECKABLE = Qt.ItemIsUserCheckable
     ITEM_IS_ENABLED = Qt.ItemIsEnabled

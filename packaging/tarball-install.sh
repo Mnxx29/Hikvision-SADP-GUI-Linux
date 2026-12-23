@@ -17,7 +17,7 @@ except ImportError:
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR=/opt/hikvision-sadp
 mkdir -p "$INSTALL_DIR" /usr/local/bin /usr/share/applications /usr/share/pixmaps
-for file in gui_sadp.py qt_compat.py sadp_discover.py sadp_operations.py network_setup.py i18n.py BUILD-INFO.txt LICENSE HIKVISION-TOOLING-LICENSE; do
+for file in gui_sadp.py qt_compat.py rtsp_preview.py sadp_discover.py sadp_operations.py network_setup.py i18n.py BUILD-INFO.txt LICENSE HIKVISION-TOOLING-LICENSE; do
     install -m 644 "$SCRIPT_DIR/$file" "$INSTALL_DIR/"
 done
 install -m 755 "$SCRIPT_DIR/sadp-linux-amd64" "$INSTALL_DIR/"

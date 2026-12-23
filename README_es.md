@@ -23,6 +23,7 @@ Aplicación de escritorio independiente en Python/PyQt6 para descubrir dispositi
 | --- | --- |
 | Descubrir equipos | Escanea los segmentos locales alcanzables con SADP multicast y broadcast, muestra las respuestas enseguida y evita duplicados por MAC. |
 | Revisar equipos | Filtra y ordena la lista; doble clic en una IPv4 abre el equipo en el navegador, y clic derecho copia IP, MAC, serie o modelo al portapapeles. |
+| Vista previa RTSP | Abre una ventana limpia estilo VLC para ver la cámara en vivo, cambiar entre **Sub Stream / Main Stream**, guardar **capturas** (`.jpg`/`.png`) y cambiar de cámara desde el desplegable. |
 | Mantener inventario | Guarda etiquetas de modelo locales y exporta reportes CSV con números de serie. |
 | Trabajar en Ubuntu | Instala un lanzador e icono de escritorio; English y Español se eligen en `⋯ → Idioma`. |
 
@@ -31,6 +32,7 @@ Los controles para modificar la red y desvincular Hik-Connect están incluidos, 
 ## Requisitos y validación
 
 - Python **3.9+**, PyQt6 **6.2+** (o PyQt5 **5.15+** en Ubuntu 22.04 LTS), Linux con IPv4 e `iproute2`.
+- `ffmpeg` opcional para la vista previa RTSP en vivo (se instala automáticamente como dependencia recomendada vía `apt`).
 - El auxiliar incluido en los paquetes es **Linux amd64**. Otras arquitecturas requieren compilar su propio auxiliar.
 - El entorno de pruebas es **Ubuntu Desktop 24.04 LTS amd64**. Debian 12 y otras distribuciones no están certificadas por las pruebas de esta VM.
 - Los dispositivos deben compartir un segmento de capa 2 alcanzable por alguna interfaz escaneada. Pueden tener IP de otra subred en ese segmento; esto no atraviesa automáticamente routers ni límites de VLAN.
@@ -54,7 +56,7 @@ Una vez configurado, las futuras versiones se instalan automáticamente con `sud
 Descarga el `.deb` desde [Releases](https://github.com/Mnxx29/Hikvision-SADP-GUI-Linux/releases):
 
 ```bash
-sudo apt install ./hikvision-sadp-gui_1.0.8_amd64.deb
+sudo apt install ./hikvision-sadp-gui_1.0.9_amd64.deb
 sadp-gui
 ```
 

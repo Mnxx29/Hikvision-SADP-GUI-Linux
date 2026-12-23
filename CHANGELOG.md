@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.9 — 2026-12-23
+
+- Add a lightweight VLC-style RTSP live preview window (`rtsp_preview.py`) accessible from the **Preview** toolbar button and right-click context menu.
+- Support switching between **Sub Stream** (`102`) and **Main Stream** (`101`) in one click, with generation-guarded frame delivery and clean FFmpeg subprocess teardown.
+- Add **Snapshot** capture (`.jpg` / `.png`) directly from the live video feed.
+- Add a compact, single-click scrollable **device selector dropdown** inside the preview window to switch between discovered cameras on the fly.
+- Auto-hide the credentials bar once video is live and reopen it automatically on authentication errors (`401`).
+- Recommend `ffmpeg` in the Debian package (`packaging/debian/control`) and bundle `rtsp_preview.py` in `.deb` and `.tar.gz` releases.
+
 ## 1.0.8 — 2026-12-17
 
 - Start scanning automatically as soon as `sadp-gui` launches.
